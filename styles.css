@@ -189,3 +189,5 @@
 
 .pwa-update{position:sticky;top:0;z-index:30;display:flex;align-items:center;justify-content:space-between;gap:12px;padding:12px;background:var(--panel);border:1px solid var(--orange);border-radius:8px;margin:8px 0;font-size:13px}.pwa-update button{flex:none;min-height:44px}.pwa-update[hidden]{display:none!important}
 @media(max-width:720px){.mobile-app-ready #mobileAppSettings #mobileCheckUpdate{margin-top:8px}.mobile-app-ready #checkUpdate{display:none!important}}
+
+.brand{border:0;background:none;color:var(--text);padding:0;text-align:left;cursor:pointer}#rememberCalendar{flex:none}#mobileAppSettings #settingsLanguage{margin:8px 0 16px}#geminiReadUrl{min-height:44px;border-color:var(--orange);color:var(--focus)}

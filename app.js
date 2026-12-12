@@ -1762,7 +1762,8 @@ async function googleConnect(contacts = false) {
   button.disabled = true;
 
   try {
-    const who = await GoogleCalendar.authorize(contacts);
+    const who = await GoogleCalendar.authorize(contacts, $('rememberCalendar').checked ? calendarHint() : '');
+    if($('rememberCalendar').checked)try{localStorage.setItem('ics-google-hint',who.sub);}catch{}
     calendarList = await GoogleCalendar.calendars();
 
     $('contactsResult').replaceChildren();
@@ -1814,6 +1815,7 @@ $('connectContacts').onclick = () => googleConnect(true);
 $('disconnectGoogle').onclick = async () => {
   try {
     await GoogleCalendar.disconnect();
+    try{localStorage.removeItem('ics-google-hint');}catch{}
 
     $('googleFields').hidden = true;
     $('connectGoogle').hidden = false;
@@ -2223,4 +2225,7 @@ document
 })();
 
 /* URL reader is optional; do not present an unusable input as functional. */
-(function(){const configured=typeof ICS_CONFIG.urlReaderEndpoint==='string'&&!!ICS_CONFIG.urlReaderEndpoint.trim();$('urlReaderUnavailable').hidden=configured;$('parseUrl').hidden=!configured;$('sourceUrl').disabled=!configured;})();
+(function(){const configured=typeof ICS_CONFIG.urlReaderEndpoint==='string'&&!!ICS_CONFIG.urlReaderEndpoint.trim();$('urlReaderUnavailable').hidden=configured;$('parseUrl').hidden=!configured;$('sourceUrl').disabled=false;})();
+
+function calendarHint(){try{return localStorage.getItem('ics-google-hint')||'';}catch{return '';}}
+(function(){const remember=$('rememberCalendar');try{remember.checked=localStorage.getItem('ics-google-remember')==='yes';}catch{}remember.onchange=()=>{try{localStorage.setItem('ics-google-remember',remember.checked?'yes':'no');if(remember.checked&&GoogleCalendar.account?.sub)localStorage.setItem('ics-google-hint',GoogleCalendar.account.sub);if(!remember.checked)localStorage.removeItem('ics-google-hint');}catch{}};const select=$('settingsLanguage');select.value=document.documentElement.lang;select.onchange=()=>language(select.value);new MutationObserver(()=>{select.value=document.documentElement.lang;}).observe(document.documentElement,{attributes:true,attributeFilter:['lang']});$('homeBrand').addEventListener('click',()=>{if(!matchMedia('(max-width: 720px)').matches)window.scrollTo(0,0);});})();

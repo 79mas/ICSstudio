@@ -1,4 +1,4 @@
-import {MAX_SOURCE,requestData,output,validate,browserOptions,httpDiagnostic,completionDiagnostic,prompt,schema} from './ai-core.mjs?v=2.2-experimental';
+import {MAX_SOURCE,requestData,output,validate,browserOptions,httpDiagnostic,completionDiagnostic,prompt,schema,urlRequest,urlResult} from './ai-core.mjs?v=2.4';
 import {beginAuth,acceptsMessage,exchange,browserAvailable,browserLanguageOptions} from './ai-auth.mjs?v=2.2-experimental';
 import {createPreferences} from './ai-preferences.mjs?v=2.2.2';
 const by=id=>document.getElementById(id);
@@ -71,6 +71,7 @@ function init(){
  const initial=safeRead().defaultProvider;
  if([...manualKeyProviders,'local'].includes(initial)){by('ai-provider').value='advanced';by('ai-advanced-provider').value=initial;}else if(['browser','router'].includes(initial)){by('ai-provider').value=initial;}
  change();
+ by('sourceUrl').addEventListener('input',()=>{cancel();});
  source.addEventListener('input',()=>{cancel();by('ai-status').textContent='';});
  by('newEvent')?.addEventListener('click',()=>{cancel();by('ai-status').textContent='';});
  by('openProject')?.addEventListener('change',cancel);
@@ -87,29 +88,35 @@ function init(){
   for(const [k,v] of Object.entries(result.fields)){const label=document.createElement('label');label.className='ics-ai-field';const check=document.createElement('input');check.type='checkbox';check.checked=true;check.dataset.aiField=k;const content=document.createElement('span'),name=document.createElement('strong'),value=document.createElement('span');name.dataset.aiFieldLabel=k;name.textContent=tr(...names[k]);value.textContent=typeof v==='boolean'?(v?tr('Taip','Yes'):tr('Ne','No')):String(v);content.append(name,value);label.append(check,content);by('ai-fields').append(label);}
   by('ai-apply').disabled=!Object.keys(result.fields).length;
  }
- by('ai-run').onclick=async()=>{
+ by('geminiReadUrl').onclick=()=>runAnalysis(true);
+ by('ai-run').onclick=()=>runAnalysis(false);
+ async function runAnalysis(linkMode){
   if(selected()==='none'||(selected()==='router'&&!routerKey)){window.ICS_MOBILE_OPEN_SETTINGS?.();by('aiSettings').scrollIntoView({block:'start'});by(selected()==='none'?'ai-provider':'ai-router-login').focus({preventScroll:true});settingsStatus('Pirmiausia pasirinkite AI būdą arba prisijunkite.','Choose an AI method or sign in first.');return;}
-  const text=source.value,provider=selected(),model=provider==='router'?'openrouter/auto':by('ai-model').value.trim(),key=provider==='router'?routerKey:by('ai-key').value.trim()||savedKey(provider,by('ai-retention').value);
+  const text=linkMode?by('sourceUrl').value.trim():source.value,provider=selected(),model=provider==='router'?'openrouter/auto':by('ai-model').value.trim(),key=provider==='router'?routerKey:by('ai-key').value.trim()||savedKey(provider,by('ai-retention').value);
+  if(linkMode&&provider!=='gemini'){window.ICS_MOBILE_OPEN_SETTINGS?.();by('aiSettings').scrollIntoView();settingsStatus('Nuorodoms pasirinkite Google Gemini API.','Select Google Gemini API for links.');return;}
   if(!text.trim()||text.length>MAX_SOURCE)return status('Reikia 1–30 000 simbolių šaltinio teksto.','Enter 1–30,000 source characters.');
   if(provider==='router'&&!key)return status('Pirmiausia prisijunkite prie OpenRouter.','Sign in to OpenRouter first.');
   if(provider!=='browser'&&(!model||(provider!=='local'&&!key))){window.ICS_MOBILE_OPEN_SETTINGS?.();by('aiSettings').scrollIntoView({block:'start'});by(!model?'ai-model':'ai-key').focus({preventScroll:true});settingsStatus('Įveskite modelio ID ir (jei reikia) API raktą.','Enter a model ID and API key if required.');return;}
   if(!['gemini','openai','claude','local','browser','router'].includes(provider))return status('Pasirinkite AI tiekėją.','Select an AI provider.');
-  if(!confirm(provider==='browser'?tr('Analizuoti vietoje naršyklėje? Lietuvių kalbos rezultatai eksperimentiniai.','Analyze locally in the browser? Lithuanian results are experimental.'):provider==='router'?tr('Siųsti tekstą OpenRouter? Užklausa gali naudoti jūsų kreditus.','Send source to OpenRouter? This may consume your credits.'):provider==='local'?tr('Siųsti tekstą į vietinį Ollama serverį?','Send text to your local Ollama server?'):tr('EKSPERIMENTINĖ AI analizė. Raktas naršyklėje gali būti perimtas. Naudokite tik ribotą bandomąjį raktą. Tekstas perduodamas AI tiekėjui, gali būti naudojami jūsų kreditai. Tęsti?','EXPERIMENTAL AI analysis. A browser key may be captured. Use only a restricted test key. The source goes to your AI provider and may consume your credits. Continue?')))return;
+  if(!confirm(linkMode?tr('Siųsti viešą nuorodą Gemini nuskaitymui? Gali būti naudojami jūsų kreditai.','Send public URL to Gemini for retrieval? This may consume credits.'):provider==='browser'?tr('Analizuoti vietoje naršyklėje? Lietuvių kalbos rezultatai eksperimentiniai.','Analyze locally in the browser? Lithuanian results are experimental.'):provider==='router'?tr('Siųsti tekstą OpenRouter? Užklausa gali naudoti jūsų kreditus.','Send source to OpenRouter? This may consume your credits.'):provider==='local'?tr('Siųsti tekstą į vietinį Ollama serverį?','Send text to your local Ollama server?'):tr('EKSPERIMENTINĖ AI analizė. Raktas naršyklėje gali būti perimtas. Naudokite tik ribotą bandomąjį raktą. Tekstas perduodamas AI tiekėjui, gali būti naudojami jūsų kreditai. Tęsti?','EXPERIMENTAL AI analysis. A browser key may be captured. Use only a restricted test key. The source goes to your AI provider and may consume your credits. Continue?')))return;
   by('ai-key').value='';updateMobileState();
   cancel();const run=generation;controller=new AbortController();const signal=controller.signal;const timer=setTimeout(()=>{if(run===generation)controller?.abort();},provider==='browser'?300000:60000);by('ai-run').disabled=true;status('Analizuojama…','Analyzing…');
   let phase='setup',httpStatus=null;
   try{let data,r;
    const decode=async response=>{httpStatus=response.status;phase='response';let payload;try{payload=await response.json();}catch{if(!response.ok)throw Error(httpDiagnostic(response.status,null));throw Error('response_json');}if(!response.ok)throw Error(httpDiagnostic(response.status,payload));let content;try{content=output(provider,payload);}catch{throw Error(completionDiagnostic(provider,payload));}phase='validation';try{return validate(content,text);}catch{throw Error('invalid_event');}};
-   if(provider==='browser'){
+   if(linkMode){const req=urlRequest(model,key,text,lt()?'lt':'en');phase='network';r=await fetch(req.url,browserOptions('gemini',req,signal));httpStatus=r.status;phase='response';const payload=await r.json();if(!r.ok)throw Error(httpDiagnostic(r.status,payload));data=urlResult(payload,new URL(text).href);}
+   else if(provider==='browser'){
     const available=await browserAvailable();if(available==='unavailable')throw Error('browser_unavailable');
     const session=await globalThis.LanguageModel.create({...browserLanguageOptions,signal,monitor(m){m.addEventListener('downloadprogress',e=>{if(run===generation)status('Modelio atsisiuntimas: '+Math.round(e.loaded*100)+' %','Model download: '+Math.round(e.loaded*100)+' %');});}});
     try{const content=await session.prompt(prompt(lt()?'lt':'en')+'\nSource data: '+JSON.stringify({source:text}),{responseConstraint:schema,signal});phase='validation';try{data=validate(content,text);}catch{throw Error('invalid_event');}}finally{session.destroy();}
    }
    else if(provider==='local'){const u=new URL(by('ai-localurl').value);if(!['http:','https:'].includes(u.protocol)||!['localhost','127.0.0.1','[::1]'].includes(u.hostname)||u.username||u.password||u.pathname!=='/'||u.search||u.hash)throw Error('local');const p=requestData(provider,model,'',text,lt()?'lt':'en');phase='network';r=await fetch(u.origin+'/api/chat',{method:'POST',headers:{'Content-Type':'application/json'},body:JSON.stringify(p.body),redirect:'error',signal});data=await decode(r);}
    else{const p=requestData(provider,model,key,text,lt()?'lt':'en');phase='network';r=await fetch(p.url,browserOptions(provider,p,signal));data=await decode(r);}
-   if(run!==generation)return;if(source.value!==text){status('Šaltinis pasikeitė. Analizuokite iš naujo.','Source changed. Analyze again.');return;}result=data;snapshot=text;render();status('Analizė baigta. Rezultatas dar neperkeltas.','Analysis finished. Nothing applied yet.');
+   if(run!==generation)return;if((linkMode?by('sourceUrl').value.trim():source.value)!==text){status('Šaltinis pasikeitė. Analizuokite iš naujo.','Source changed. Analyze again.');return;}result=data;snapshot=source.value;render();status('Analizė baigta. Rezultatas dar neperkeltas.','Analysis finished. Nothing applied yet.');
    }catch(e){if(run!==generation)return;
    const messages={
+    invalid_url:['Įveskite tinkamą viešą HTTPS nuorodą.','Enter a valid public HTTPS URL.'],
+    url_unread:['Gemini nepatvirtino puslapio nuskaitymo. Įklijuokite tekstą arba pasirinkite kitą modelį.','Gemini did not confirm retrieval. Paste the text or choose another model.'],
     quota:['Nepakanka AI API kreditų arba pasiektas išlaidų limitas.','Insufficient AI API credits or spending limit reached.'],
     browser_unavailable:['Naršyklės AI neprieinamas šiame įrenginyje. Pasirinkite OpenRouter.','Browser AI unavailable on this device. Choose OpenRouter.'],
     rate:['Viršytas užklausų dažnio limitas. Bandykite vėliau.','Rate limit exceeded. Try later.'],

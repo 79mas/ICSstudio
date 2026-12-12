@@ -93,7 +93,7 @@
   document.body.classList.add('mobile-app-ready');
   if(mq.matches)setScreen('event',{scroll:false});
   mq.addEventListener('change',()=>{if(mq.matches){$('sourceSection').open=true;setScreen(screen,{scroll:false});}else delete document.body.dataset.mobileScreen;});
-  for(const [id,target] of [['mobileHeaderSettings','settings'],['mobileGoogleStatus','settings'],['mobileAIStatus','settings'],['mobileTabEvent','event'],['mobileTabDrafts','drafts'],['mobileTabSettings','settings'],['mobileReview','review'],['mobileBack','event']])$(id).onclick=()=>setScreen(target);
+  for(const [id,target] of [['homeBrand','event'],['mobileHeaderSettings','settings'],['mobileGoogleStatus','settings'],['mobileAIStatus','settings'],['mobileTabEvent','event'],['mobileTabDrafts','drafts'],['mobileTabSettings','settings'],['mobileReview','review'],['mobileBack','event']])$(id).onclick=()=>setScreen(target);
   window.ICS_MOBILE_OPEN_SETTINGS=()=>{if(mq.matches)setScreen('settings');};
   window.ICS_MOBILE_EVENT_READY=()=>{if(mq.matches){setScreen('event');openSection($('eventDetailsSection'));}};
   $('mobileNew').onclick=()=>$('newEvent').click();
@@ -103,7 +103,7 @@
   $('mobileURL').onclick=()=>toggleSource('url');
   $('mobileAnalyze').onclick=()=>{
    const provider=$('ai-panel')?.dataset.mobileProvider||'none';
-   if(provider==='none')$('parseText').click();else $('ai-run')?.click();
+   if(sourceExtra==='url'&&$('sourceUrl').value.trim())$('geminiReadUrl').click();else if(provider==='none')$('parseText').click();else $('ai-run')?.click();
   };
   $('integrations').querySelector('a[href="#googleIntegration"]').addEventListener('click',e=>{if(!mq.matches)return;e.preventDefault();setScreen('event');openSection($('eventPeopleSection'));$('eventPeopleSection').scrollIntoView({block:'start'});});
   $('event-form').addEventListener('invalid',e=>{

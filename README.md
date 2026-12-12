@@ -1,4 +1,4 @@
-# ICS Studio 2.3.1 — EXPERIMENTAL
+# ICS Studio 2.4 — EXPERIMENTAL
 
 LT / EN kalendoriaus įvykių generatorius: tamsi tema, oranžinis akcentas, GitHub Pages.
 
@@ -54,3 +54,6 @@ Dedicated mobile/PWA navigation: Event, Drafts, Settings and separate Review scr
 
 ## 2.3.1
 PWA update check on return/online, manual check and consent before activating a waiting worker. Network-first fresh app navigation (including version-only query) with offline shell fallback. API credentials are not removed during updates. URL reader unavailable state is displayed until a real endpoint is configured; paste source text as fallback.
+
+## 2.4
+Gemini URL context with confirmed retrieval; Google account hint (not persistent token); home navigation and LT/EN settings. Dark theme only. Live integration tests pending.
