@@ -88,6 +88,7 @@
  }
  function init(){
   initFolds();
+  $('mobileFile').setAttribute('aria-expanded','false');$('mobileURL').setAttribute('aria-expanded','false');
   $('sourceSection').open=mq.matches||$('sourceSection').open;
   document.body.classList.add('mobile-app-ready');
   if(mq.matches)setScreen('event',{scroll:false});

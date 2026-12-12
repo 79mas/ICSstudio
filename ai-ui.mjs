@@ -88,7 +88,7 @@ function init(){
   by('ai-apply').disabled=!Object.keys(result.fields).length;
  }
  by('ai-run').onclick=async()=>{
-  if(selected()==='none'||(selected()==='router'&&!routerKey)){window.ICS_MOBILE_OPEN_SETTINGS?.();by('aiSettings').scrollIntoView({block:'start'});by(selected()==='none'?'ai-provider':'ai-router-login').focus({preventScroll:true});status('Pirmiausia pasirinkite AI būdą arba prisijunkite.','Choose an AI method or sign in first.');return;}
+  if(selected()==='none'||(selected()==='router'&&!routerKey)){window.ICS_MOBILE_OPEN_SETTINGS?.();by('aiSettings').scrollIntoView({block:'start'});by(selected()==='none'?'ai-provider':'ai-router-login').focus({preventScroll:true});settingsStatus('Pirmiausia pasirinkite AI būdą arba prisijunkite.','Choose an AI method or sign in first.');return;}
   const text=source.value,provider=selected(),model=provider==='router'?'openrouter/auto':by('ai-model').value.trim(),key=provider==='router'?routerKey:by('ai-key').value.trim()||savedKey(provider,by('ai-retention').value);
   if(!text.trim()||text.length>MAX_SOURCE)return status('Reikia 1–30 000 simbolių šaltinio teksto.','Enter 1–30,000 source characters.');
   if(provider==='router'&&!key)return status('Pirmiausia prisijunkite prie OpenRouter.','Sign in to OpenRouter first.');
