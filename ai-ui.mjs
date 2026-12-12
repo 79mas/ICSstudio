@@ -15,7 +15,7 @@ function init(){
  const lt=()=>document.documentElement.lang!=='en',tr=(a,b)=>lt()?a:b;
  const status=(a,b)=>{by('ai-status').textContent=tr(a,b);};
  const names={title:['Pavadinimas','Title'],description:['Aprašymas','Description'],location:['Vieta','Location'],url:['Įvykio nuoroda','Event URL'],startDate:['Pradžios data','Start date'],endDate:['Pabaigos data','End date'],startTime:['Pradžios laikas','Start time'],endTime:['Pabaigos laikas','End time'],zone:['Laiko juosta','Time zone'],organizer:['Organizatoriaus el. paštas','Organizer email'],allDay:['Visą dieną','All day'],durationMinutes:['Trukmė (min.)','Duration (min)']};
- const defaults={gemini:'gemini-2.5-flash',openai:'gpt-4.1-mini',claude:'',local:''};
+ const defaults={gemini:'gemini-3.5-flash-lite',openai:'gpt-4.1-mini',claude:'',local:''};
  function translate(){
   for(const el of document.querySelectorAll('[data-t=localNote]'))el.textContent=tr('Įprasta analizė vyksta naršyklėje. AI ir Google integracijos siunčia duomenis tik juos naudojant. Nuorodos skaitomos per paslaugą.','Standard extraction is local. AI and Google integrations send data only when used. URLs use a reader service.');
   for(const el of panel.querySelectorAll('[data-ai-lt]'))el.textContent=lt()?el.dataset.aiLt:el.dataset.aiEn;
