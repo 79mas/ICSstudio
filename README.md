@@ -1,4 +1,4 @@
-# ICS Studio 2.2.1 — EXPERIMENTAL
+# ICS Studio 2.2.2 — EXPERIMENTAL
 
 LT / EN kalendoriaus įvykių generatorius: tamsi tema, oranžinis akcentas, GitHub Pages.
 
@@ -45,3 +45,6 @@ OpenRouter PKCE, built-in browser AI when supported, advanced BYOK, installable 
 
 ## 2.2.1
 Ordered workflow: optional integrations, source and analysis, event data, calendar/attendees, final preview, review and save. Mobile navigation goes to integrations and final review; save buttons no longer live above the form.
+
+## 2.2.2
+Optional manual API key retention (one request / window session / remember on device), default AI and model preferences. Device keys are unencrypted and require explicit consent. See AI_INTEGRATION.md.
