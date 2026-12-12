@@ -2208,6 +2208,7 @@ document
     topConnect.disabled=$('connectGoogle').disabled;
     $('googleSaveActions').hidden=!connected;
     $('googleTopStatus').textContent=connected?say('Prisijungta.','Connected.'):($('googleStatus').textContent||say('Neprisijungta.','Not connected.'));
+    $('googleStepStatus').textContent=$('googleStatus').textContent;
   }
   topConnect.onclick=()=>$('connectGoogle').click();
   topDisconnect.onclick=()=>$('disconnectGoogle').click();

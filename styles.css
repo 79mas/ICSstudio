@@ -70,3 +70,5 @@
 .mobile-actions a:last-child{background:var(--orange);color:var(--bg);border-color:var(--orange)}
 @media(max-width:720px){.integration-grid,#googleFields,.final-preview .summary{grid-template-columns:1fr}#event-form>.google-panel{grid-template-columns:1fr}.integration-hub{padding:14px}.integration-card{padding:12px}.source-buttons{display:grid;grid-template-columns:1fr 1fr}.source-buttons button,#aiRunMount button{width:100%}.final-preview .date-badge{float:none;margin:0 0 10px}.final-section{scroll-margin-bottom:90px}}
 @media(max-width:380px){.source-buttons{grid-template-columns:1fr}}
+
+#googleStepStatus{grid-column:1/-1;margin:0;overflow-wrap:anywhere}#googleStepStatus:empty{display:none}.final-actions #googleSaveActions:not([hidden])+.download{background:transparent;color:var(--text);border:1px solid var(--line)}.final-actions #googleSaveActions:not([hidden])+.download:hover{border-color:var(--orange)}
