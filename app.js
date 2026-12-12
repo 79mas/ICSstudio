@@ -1333,6 +1333,7 @@ $('openProject').onchange = async () => {
     invalidate();
     visibility();
     preview();
+    window.ICS_MOBILE_EVENT_READY?.();
   } catch (err) {
     error(err);
   } finally {
@@ -1367,6 +1368,7 @@ $('newEvent').onclick = () => {
   invalidate();
   visibility();
   preview();
+  window.ICS_MOBILE_EVENT_READY?.();
 };
 
 function initialize() {

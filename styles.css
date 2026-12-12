@@ -72,3 +72,117 @@
 @media(max-width:380px){.source-buttons{grid-template-columns:1fr}}
 
 #googleStepStatus{grid-column:1/-1;margin:0;overflow-wrap:anywhere}#googleStepStatus:empty{display:none}.final-actions #googleSaveActions:not([hidden])+.download{background:transparent;color:var(--text);border:1px solid var(--line)}.final-actions #googleSaveActions:not([hidden])+.download:hover{border-color:var(--orange)}
+
+/* 2.3: mobile app screens. Desktop keeps the 2.2.2 layout and all original controls. */
+.mobile-only{display:none!important}
+.mobile-people-group{display:contents}
+@media(max-width:720px){
+ body.mobile-app-ready{padding-bottom:calc(150px + env(safe-area-inset-bottom))}
+ .mobile-app-ready .shell{padding:0 14px;max-width:600px}
+ .mobile-app-ready header{gap:10px;padding:12px 0;align-items:center}
+ .mobile-app-ready header .brand{margin-right:auto;font-size:19px;gap:8px}
+ .mobile-app-ready header .mark{width:32px;height:32px}
+ .mobile-app-ready header .lang button{padding:7px 9px}
+ .mobile-app-ready .intro,.mobile-app-ready .mobile-legacy{display:none!important}
+ .mobile-app-ready .layout{display:flex;flex-direction:column;gap:12px;padding:14px 0 20px}
+ .mobile-app-ready .layout>*{width:100%;min-width:0}
+ .mobile-app-ready .mobile-only{display:revert!important}
+ .mobile-app-ready .mobile-only[hidden]{display:none!important}
+ .mobile-app-ready .mobile-icon{display:grid!important;place-items:center;width:44px;height:44px;border:1px solid var(--line);border-radius:9px;color:var(--text);background:var(--panel)}
+ .mobile-app-ready svg{width:21px;height:21px;flex-shrink:0}
+ .mobile-app-ready h1{font-size:25px;margin:6px 0 8px;letter-spacing:-.7px}
+ .mobile-app-ready .mobile-event-header{display:flex!important;flex-direction:column;gap:12px}
+ .mobile-connections{display:flex;gap:7px;flex-wrap:wrap}
+ .mobile-chip{display:inline-flex;align-items:center;gap:6px;background:var(--panel);color:var(--muted);border:1px solid var(--line);border-radius:20px;font-size:12px;padding:7px 10px;min-height:36px}
+ .mobile-dot{width:7px;height:7px;border-radius:50%;background:#85838c;flex:none}
+ .mobile-chip.ready .mobile-dot{background:#a5d595}
+ .mobile-chip.ready{color:var(--text)}
+ .mobile-title-row{display:flex;gap:10px;align-items:center;justify-content:space-between}
+ .mobile-title-row button{display:inline-flex;align-items:center;gap:6px;min-height:44px}
+ .mobile-app-ready .workspace-tools,.mobile-app-ready #integrations,.mobile-app-ready #mobileAppSettings,.mobile-app-ready #mobileDraftHeader,.mobile-app-ready #mobileSettingsHeader,.mobile-app-ready #event-form,.mobile-app-ready #mobileEventHeader{display:none!important}
+ body.mobile-app-ready[data-mobile-screen="event"] #mobileEventHeader{display:flex!important}
+ body.mobile-app-ready[data-mobile-screen="event"] #event-form,body.mobile-app-ready[data-mobile-screen="review"] #event-form{display:flex!important;flex-direction:column;gap:10px;background:transparent;border:0;border-radius:0;padding:0}
+ body.mobile-app-ready[data-mobile-screen="drafts"] #mobileDraftHeader,body.mobile-app-ready[data-mobile-screen="settings"] #mobileSettingsHeader{display:block!important}
+ body.mobile-app-ready[data-mobile-screen="drafts"] .workspace-tools{display:flex!important;flex-direction:column;align-items:stretch;gap:10px;padding:16px;border:1px solid var(--line);border-radius:12px;background:var(--panel)}
+ body.mobile-app-ready[data-mobile-screen="settings"] #integrations,body.mobile-app-ready[data-mobile-screen="settings"] #mobileAppSettings{display:block!important}
+ .mobile-app-ready #integrations{padding:12px}
+ .mobile-app-ready .integration-grid{display:grid;grid-template-columns:1fr;gap:12px}
+ .mobile-app-ready .integration-card{padding:14px}
+ .mobile-app-ready #aiSettings .ics-ai .check{display:flex;align-items:center;gap:9px}
+ .mobile-app-ready #aiSettings button,.mobile-app-ready .integration-controls .subbutton{min-height:44px}
+ .mobile-app-ready #ai-forget-all{margin-top:12px}
+ .mobile-app-ready #ai-preference-controls{margin-top:14px}
+ .mobile-app-ready .mobile-card{background:var(--panel);border:1px solid var(--line);border-radius:12px;padding:16px}
+ .mobile-app-ready #mobileAppSettings button{width:100%;display:flex;align-items:center;justify-content:center;gap:8px;min-height:44px}
+ .mobile-app-ready #mobileAppSettings a{display:block;margin-top:12px}
+ .mobile-app-ready #installApp,.mobile-app-ready #installHint{display:none!important}
+ .mobile-app-ready #mobileSaveDraft{display:flex!important;align-items:center;gap:8px;justify-content:center;min-height:46px}
+ .mobile-app-ready #identityStatus{font-size:12px}
+ .mobile-app-ready #sourceSection{order:0;margin:0;padding:14px;background:var(--panel);border-color:#694126;border-radius:12px}
+ .mobile-app-ready #sourceSection>summary{font-size:15px;color:var(--text)}
+ .mobile-app-ready #sourceSection>p.notice{font-size:12px;margin:10px 0;padding-left:9px}
+ .mobile-app-ready #sourceSection .field{margin-top:10px}
+ .mobile-app-ready #sourceText{min-height:110px}
+ .mobile-app-ready #sourceSection label[for="sourceText"]{display:none}
+ .mobile-app-ready .mobile-source-tabs{display:flex!important;gap:8px;margin-top:10px}
+ .mobile-source-tabs button{display:flex;align-items:center;justify-content:center;gap:6px;min-height:44px;flex:1}
+ .mobile-source-tabs button[aria-expanded="true"]{border-color:var(--orange);color:var(--focus)}
+ .mobile-app-ready .mobile-source-extra:not(.mobile-extra-open){display:none!important}
+ .mobile-app-ready .source-buttons{display:none!important}
+ .mobile-app-ready .mobile-analyze-row{display:block!important}
+ .mobile-analyze-row .download{margin:0;display:flex;align-items:center;justify-content:center;gap:8px;min-height:48px}
+ .mobile-analyze-row .hint{text-align:center;margin-top:7px;font-size:12px}
+ .mobile-app-ready .source-actions{margin-top:10px}
+ .mobile-app-ready .mobile-fold{display:block;margin:0;padding:0;border:1px solid var(--line);border-radius:12px;background:var(--panel);overflow:hidden}
+ .mobile-app-ready #eventDetailsSection{order:1}
+ .mobile-app-ready #eventTimeSection{order:2}
+ .mobile-app-ready #eventReminderSection{order:3}
+ .mobile-app-ready #eventPeopleSection{order:4;display:block}
+ .mobile-app-ready #eventAdvancedSection{order:5}
+ .mobile-app-ready .mobile-fold-toggle{display:flex!important;width:100%;align-items:center;text-align:left;gap:12px;padding:14px;background:transparent;color:var(--text);border:0;min-height:64px}
+ .mobile-fold-toggle>svg{color:var(--focus)}
+ .mobile-fold-copy{display:grid;gap:3px;flex:1;min-width:0}
+ .mobile-fold-copy strong{font-size:15px;font-weight:650}
+ .mobile-fold-copy small{color:var(--muted);font-size:12px;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
+ .mobile-chevron{color:var(--muted);display:flex}
+ .mobile-fold.is-open .mobile-chevron{transform:rotate(90deg)}
+ .mobile-app-ready .mobile-fold:not(.is-open)>:not(.mobile-fold-toggle){display:none!important}
+ .mobile-app-ready .mobile-fold>.section-title{display:none!important}
+ .mobile-app-ready .mobile-fold.is-open>.mobile-fold-toggle{border-bottom:1px solid var(--line)}
+ .mobile-app-ready .mobile-fold.is-open>.grid,.mobile-app-ready .mobile-fold.is-open>.field,.mobile-app-ready .mobile-fold.is-open>.advanced-toggle,.mobile-app-ready .mobile-fold.is-open>fieldset:not([hidden]){padding:14px;margin:0}
+ .mobile-app-ready #eventPeopleSection>.field+.field{padding-top:0}
+ .mobile-app-ready #eventPeopleSection>.google-panel{margin:0;border:0;border-top:1px solid var(--line);border-radius:0;padding:14px}
+ .mobile-app-ready #eventPeopleSection .google-intro{display:none}
+ .mobile-app-ready #eventPeopleSection #connectGoogle,.mobile-app-ready #eventPeopleSection #disconnectGoogle{display:none!important}
+ .mobile-app-ready #eventPeopleSection #googleFields{border-top:0;padding-top:0}
+ .mobile-app-ready #eventPeopleSection #googleStepStatus:empty{display:none}
+ .mobile-app-ready #eventPeopleSection #googleStepStatus{font-size:12px}
+ .mobile-app-ready #eventPreview{order:6;margin:0;padding:0;border:0}
+ body.mobile-app-ready[data-mobile-screen="event"] #eventPreview{display:none!important}
+ body.mobile-app-ready[data-mobile-screen="review"] #event-form>:not(#eventPreview){display:none!important}
+ body.mobile-app-ready[data-mobile-screen="review"] #eventPreview{display:block!important}
+ .mobile-app-ready #mobileBack{display:flex!important;align-items:center;gap:8px;min-height:44px;margin-bottom:16px}
+ .mobile-app-ready #eventPreview .final-preview{padding:16px}
+ .mobile-app-ready #eventPreview .final-preview .date-badge{float:right;margin:0 0 10px 10px}
+ .mobile-review-details{display:grid!important;gap:12px;margin-top:12px;padding-top:12px;border-top:1px solid var(--line)}
+ .mobile-review-details div{min-width:0}
+ .mobile-review-details small{display:block;font-size:12px;color:var(--muted);margin-bottom:3px}
+ .mobile-review-details span{display:block;font-size:14px;white-space:pre-wrap;overflow-wrap:anywhere}
+ .mobile-app-ready #reviewSection{padding:14px;border:1px solid var(--line);border-radius:12px;background:var(--panel)}
+ .mobile-app-ready #reviewSection .check{margin-top:12px}
+ .mobile-app-ready .final-actions{gap:10px;margin-bottom:10px}
+ .mobile-app-ready .mobile-dock{display:grid!important;gap:8px;position:fixed;bottom:0;left:0;right:0;z-index:20;background:var(--bg);border-top:1px solid var(--line);padding:9px 14px calc(7px + env(safe-area-inset-bottom))}
+ .mobile-app-ready .mobile-dock>.download{margin:0;display:flex;align-items:center;justify-content:center;gap:8px;min-height:48px}
+ body.mobile-app-ready:not([data-mobile-screen="event"]) #mobileReview{display:none!important}
+ .mobile-tabs{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:4px}
+ .mobile-tab{display:flex;flex-direction:column;align-items:center;justify-content:center;gap:4px;min-height:49px;color:var(--muted);background:none;border:0;border-radius:8px;padding:4px;font-size:11px}
+ .mobile-tab.active{color:var(--focus);background:#302319}
+ .mobile-tab svg{width:23px;height:23px}
+ .mobile-app-ready footer{padding:12px 0;gap:8px}
+ .mobile-app-ready footer>span:nth-child(2){display:none}
+ .mobile-app-ready input,.mobile-app-ready textarea,.mobile-app-ready select{scroll-margin-bottom:160px}
+ .mobile-app-ready #event-form:focus-within{scroll-margin-bottom:160px}
+}
+@media(max-width:360px){.mobile-app-ready .shell{padding:0 10px}.mobile-app-ready header{gap:5px}.mobile-app-ready .mobile-chip{font-size:11px;padding:6px 8px}.mobile-app-ready .mobile-fold-toggle{padding:12px}}
+
+@media(min-width:721px){.mobile-people-group>.field{margin-top:20px}.mobile-people-group>.google-panel{margin-top:26px}}

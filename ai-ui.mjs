@@ -29,12 +29,13 @@ function init(){
  const names={title:['Pavadinimas','Title'],description:['Aprašymas','Description'],location:['Vieta','Location'],url:['Įvykio nuoroda','Event URL'],startDate:['Pradžios data','Start date'],endDate:['Pabaigos data','End date'],startTime:['Pradžios laikas','Start time'],endTime:['Pabaigos laikas','End time'],zone:['Laiko juosta','Time zone'],organizer:['Organizatoriaus el. paštas','Organizer email'],allDay:['Visą dieną','All day'],durationMinutes:['Trukmė (min.)','Duration (min)']};
  const defaults={gemini:'gemini-3.5-flash-lite',openai:'gpt-4.1-mini',claude:'',local:''};
  function settingsStatus(a,b){by('ai-settings-status').textContent=tr(a,b);}
+ function updateMobileState(){const p=selected(),manual=manualKeyProviders.includes(p);panel.dataset.mobileProvider=p;panel.dataset.mobileReady=String(p==='router'?!!routerKey:manual?!!(by('ai-key').value.trim()||savedKey(p,by('ai-retention').value)):p==='local'?!!by('ai-model').value.trim():false);}
  function showRetention(){
   const p=selected(),mode=by('ai-retention').value;
   by('ai-device-warning').hidden=mode!=='device';
   const stored=savedMode(p),has=!!savedKey(p,stored);
   by('ai-key-state').textContent=has?tr(stored==='device'?'Raktas išsaugotas šiame įrenginyje.':'Raktas išsaugotas šiai sesijai.',stored==='device'?'Key saved on this device.':'Key saved for this session.'):tr('Raktas neišsaugotas.','No saved key.');
-  by('ai-key').placeholder=has?tr('Palikite tuščią, jei rakto nekeičiate','Leave blank to keep saved key'):'';
+  by('ai-key').placeholder=has?tr('Palikite tuščią, jei rakto nekeičiate','Leave blank to keep saved key'):'';updateMobileState();
  }
  function translate(){
   for(const el of document.querySelectorAll('[data-t=localNote]'))el.textContent=tr('Įprasta analizė vyksta naršyklėje. AI ir Google integracijos siunčia duomenis tik juos naudojant. Nuorodos skaitomos per paslaugą.','Standard extraction is local. AI and Google integrations send data only when used. URLs use a reader service.');
@@ -45,9 +46,10 @@ function init(){
  new MutationObserver(translate).observe(document.documentElement,{attributes:true,attributeFilter:['lang']});translate();
  function clearResult(){result=null;snapshot='';by('ai-review').hidden=true;by('ai-fields').replaceChildren();by('ai-warnings').replaceChildren();}
  function cancel(){generation++;controller?.abort();controller=null;by('ai-run').disabled=false;clearResult();}
- function routerStatus(a,b){by('ai-router-state').textContent=tr(a,b);}
+ function routerStatus(a,b){by('ai-router-state').textContent=tr(a,b);updateMobileState();}
  function closePending(){authEpoch++;if(pending?.popup&&!pending.popup.closed)try{pending.popup.close();}catch{}pending=null;by('ai-router-code').value='';by('ai-router-codebox').hidden=true;}
  function change(){cancel();by('ai-key').value='';const p=selected(),manual=by('ai-provider').value==='advanced',hasKey=manualKeyProviders.includes(p),saved=safeRead();by('ai-advanced').hidden=!manual;by('ai-browser').hidden=p!=='browser';by('ai-router').hidden=p!=='router';by('ai-options').hidden=p==='none';by('ai-modelrow').hidden=!manual;by('ai-keyrow').hidden=!hasKey;by('ai-retentionrow').hidden=!hasKey;by('ai-localrow').hidden=p!=='local';by('ai-model').value=saved.models[p]||defaults[p]||'';by('ai-default').checked=saved.defaultProvider===p&&p!=='none';by('ai-retention').value=savedMode(p);showRetention();by('ai-status').textContent='';by('ai-run').disabled=false;routerStatus(routerKey?'Prisijungta šiam langui.':'Neprisijungta.',routerKey?'Connected for this window.':'Not connected.');}
+ by('ai-key').addEventListener('input',updateMobileState);by('ai-model').addEventListener('input',updateMobileState);
  by('ai-retention').addEventListener('change',()=>{showRetention();settingsStatus('Norėdami pakeisti rakto saugojimą, išsaugokite AI nustatymus.','Save AI settings to change key retention.');});
  by('ai-save-settings').onclick=()=>{
   const p=selected(),manual=manualKeyProviders.includes(p),retention=manual?by('ai-retention').value:'once',enteredKey=manual?by('ai-key').value.trim():'';
@@ -60,7 +62,7 @@ function init(){
  window.addEventListener('storage',e=>{if(e.key===null||e.key==='ICSstudio.ai.preferences.v1'){by('ai-key').value='';by('ai-retention').value=savedMode(selected());showRetention();}});
 
  by('ai-advanced-provider').addEventListener('change',change);
- by('ai-browser-check').onclick=async()=>{const a=await browserAvailable();status(a==='unavailable'?'Naršyklės AI šiame įrenginyje neprieinamas.':a==='available'?'Naršyklės AI paruoštas.':'Modelį reikės atsisiųsti arba jis jau siunčiamas.',a==='unavailable'?'Browser AI unavailable on this device.':a==='available'?'Browser AI ready.':'Model download may be required or in progress.');};
+ by('ai-browser-check').onclick=async()=>{const a=await browserAvailable();settingsStatus(a==='unavailable'?'Naršyklės AI šiame įrenginyje neprieinamas.':a==='available'?'Naršyklės AI paruoštas.':'Modelį reikės atsisiųsti arba jis jau siunčiamas.',a==='unavailable'?'Browser AI unavailable on this device.':a==='available'?'Browser AI ready.':'Model download may be required or in progress.');};
  by('ai-router-login').onclick=async()=>{if(authBusy)return;if(routerKey){routerStatus('Jau prisijungta. Atjunkite, jei norite keisti paskyrą.','Already connected. Disconnect to change accounts.');return;}closePending();const epoch=authEpoch;const popup=window.open('about:blank','ics-router-auth','popup,width=560,height=760');if(!popup){routerStatus('Naršyklė blokavo prisijungimo langą. Leiskite iššokančius langus.','Popup blocked. Allow popups.');return;}try{const next=await beginAuth(new URL('./ai-callback.html',location.href).href,popup);if(epoch!==authEpoch){popup.close();return;}pending=next;by('ai-router-codebox').hidden=false;routerStatus('Patvirtinkite prisijungimą OpenRouter lange.','Authorize in the OpenRouter window.');}catch{popup.close();routerStatus('Nepavyko pradėti autorizacijos.','Could not start authorization.');}};
  async function finishAuth(code){if(!pending||authBusy)return;const current=pending,epoch=authEpoch;authBusy=true;by('ai-router-exchange').disabled=true;try{const key=await exchange(code,current);if(epoch!==authEpoch)return;routerKey=key;closePending();change();routerStatus('Prisijungta šiam langui.','Connected for this window.');}catch(e){if(epoch===authEpoch)routerStatus('Autorizacija nepavyko. Pradėkite iš naujo.','Authorization failed. Start again.');}finally{authBusy=false;by('ai-router-exchange').disabled=false;}}
  window.addEventListener('message',e=>{if(acceptsMessage(e,pending,location.origin))finishAuth(e.data.code);});
@@ -86,14 +88,14 @@ function init(){
   by('ai-apply').disabled=!Object.keys(result.fields).length;
  }
  by('ai-run').onclick=async()=>{
-  if(selected()==='none'||(selected()==='router'&&!routerKey)){by('aiSettings').scrollIntoView({block:'start'});by(selected()==='none'?'ai-provider':'ai-router-login').focus({preventScroll:true});status('Pirmiausia pasirinkite AI būdą arba prisijunkite.','Choose an AI method or sign in first.');return;}
+  if(selected()==='none'||(selected()==='router'&&!routerKey)){window.ICS_MOBILE_OPEN_SETTINGS?.();by('aiSettings').scrollIntoView({block:'start'});by(selected()==='none'?'ai-provider':'ai-router-login').focus({preventScroll:true});status('Pirmiausia pasirinkite AI būdą arba prisijunkite.','Choose an AI method or sign in first.');return;}
   const text=source.value,provider=selected(),model=provider==='router'?'openrouter/auto':by('ai-model').value.trim(),key=provider==='router'?routerKey:by('ai-key').value.trim()||savedKey(provider,by('ai-retention').value);
   if(!text.trim()||text.length>MAX_SOURCE)return status('Reikia 1–30 000 simbolių šaltinio teksto.','Enter 1–30,000 source characters.');
   if(provider==='router'&&!key)return status('Pirmiausia prisijunkite prie OpenRouter.','Sign in to OpenRouter first.');
-  if(provider!=='browser'&&(!model||(provider!=='local'&&!key))){by('aiSettings').scrollIntoView({block:'start'});by(!model?'ai-model':'ai-key').focus({preventScroll:true});settingsStatus('Įveskite modelio ID ir (jei reikia) API raktą.','Enter a model ID and API key if required.');return;}
+  if(provider!=='browser'&&(!model||(provider!=='local'&&!key))){window.ICS_MOBILE_OPEN_SETTINGS?.();by('aiSettings').scrollIntoView({block:'start'});by(!model?'ai-model':'ai-key').focus({preventScroll:true});settingsStatus('Įveskite modelio ID ir (jei reikia) API raktą.','Enter a model ID and API key if required.');return;}
   if(!['gemini','openai','claude','local','browser','router'].includes(provider))return status('Pasirinkite AI tiekėją.','Select an AI provider.');
   if(!confirm(provider==='browser'?tr('Analizuoti vietoje naršyklėje? Lietuvių kalbos rezultatai eksperimentiniai.','Analyze locally in the browser? Lithuanian results are experimental.'):provider==='router'?tr('Siųsti tekstą OpenRouter? Užklausa gali naudoti jūsų kreditus.','Send source to OpenRouter? This may consume your credits.'):provider==='local'?tr('Siųsti tekstą į vietinį Ollama serverį?','Send text to your local Ollama server?'):tr('EKSPERIMENTINĖ AI analizė. Raktas naršyklėje gali būti perimtas. Naudokite tik ribotą bandomąjį raktą. Tekstas perduodamas AI tiekėjui, gali būti naudojami jūsų kreditai. Tęsti?','EXPERIMENTAL AI analysis. A browser key may be captured. Use only a restricted test key. The source goes to your AI provider and may consume your credits. Continue?')))return;
-  by('ai-key').value='';
+  by('ai-key').value='';updateMobileState();
   cancel();const run=generation;controller=new AbortController();const signal=controller.signal;const timer=setTimeout(()=>{if(run===generation)controller?.abort();},provider==='browser'?300000:60000);by('ai-run').disabled=true;status('Analizuojama…','Analyzing…');
   let phase='setup',httpStatus=null;
   try{let data,r;
