@@ -42,3 +42,11 @@ export function output(provider,data){
  if(provider==="local"){if(!data.done||data.done_reason==="length")throw Error("incomplete");return data.message?.content;}
  throw Error("provider");
 }
+
+export function browserOptions(provider,request,signal){
+ const expected={openai:"https://api.openai.com/",gemini:"https://generativelanguage.googleapis.com/",claude:"https://api.anthropic.com/"};
+ if(!Object.hasOwn(expected,provider)||typeof request.url!=="string"||!request.url.startsWith(expected[provider]))throw Error("provider");
+ const headers={"Content-Type":"application/json",...request.headers};
+ if(provider==="claude")headers["anthropic-dangerous-direct-browser-access"]="true";
+ return {method:"POST",headers,body:JSON.stringify(request.body),redirect:"error",credentials:"omit",cache:"no-store",referrerPolicy:"no-referrer",signal};
+}

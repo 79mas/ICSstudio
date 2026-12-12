@@ -1,6 +1,6 @@
 import {test} from 'node:test';
 import assert from 'node:assert/strict';
-import {validate,requestData,output} from '../ai-core.mjs';
+import {validate,requestData,output,browserOptions} from '../ai-core.mjs';
 function cases(){
  const source="2027-01-16 14:00–18:00. https://example.com/event info@example.com UTC";
  const checks=[
@@ -26,3 +26,7 @@ function cases(){
  return checks;
 }
 for(const [name,check] of cases())test(name,()=>assert.ok(check()));
+
+test("browser direct fixed provider origin and omitted credentials",()=>{const p=requestData("openai","gpt-4.1-mini","test","source","en");const o=browserOptions("openai",p);assert.equal(o.credentials,"omit");assert.equal(o.redirect,"error");assert.equal(o.cache,"no-store");assert.equal(o.headers.Authorization,"Bearer test");assert.throws(()=>browserOptions("openai",{...p,url:"https://example.com/"}));});
+test("Anthropic direct browser opt-in",()=>{const p=requestData("claude","test-model","test","source","en");assert.equal(browserOptions("claude",p).headers["anthropic-dangerous-direct-browser-access"],"true");});
+test("Gemini key remains header only",()=>{const p=requestData("gemini","gemini-2.5-flash","test-key","source","en");assert.equal(browserOptions("gemini",p).headers["x-goog-api-key"],"test-key");assert.ok(!p.url.includes("test-key"));});

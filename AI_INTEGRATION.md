@@ -1,13 +1,12 @@
-# ICS Studio 2.1 – optional AI (development candidate)
+# ICS Studio 2.1 — EKSPERIMENTINĖ / EXPERIMENTAL
 
-## Implemented
-BYOK adapters for Gemini, OpenAI and Claude; experimental direct localhost Ollama. The existing Google Calendar and People authorization remains independent. Users can use the basic application without AI or login. Source extraction remains local until the user explicitly confirms AI analysis. Only the text field is sent; file/URL extraction can first populate that field. AI returns one event, with warnings and field-level review. It does not send invitations or save calendars.
+AI requests go directly from the browser to the selected provider using personal API credentials. No AI relay, Cloudflare Worker, publisher key or new server is required. Existing Google Calendar, People and local extraction remain independent. The optional pre-existing URL reader is unchanged and may still use Cloudflare.
 
-## Required before release
-1. Deploy the independent Worker: from repository root run `npx wrangler deploy --config ai-worker/wrangler.jsonc` using the owner's Cloudflare account. Set ALLOWED_ORIGINS to the exact production origin(s). No publisher AI key is required.
-2. Configure public endpoint in ai-config.js (HTTPS .../analyze). Do not commit any private API key. Configure edge rate limiting, traffic protections and check provider data processing/privacy policies. CORS is not authentication and is not sufficient abuse prevention. Verify the privacy page owner contact is accurate.
-3. Run `node --test tests/*.test.cjs tests/*.test.mjs` and manual browser tests: source analysis in LT/EN, timed/all-day event, missing dates, cancelled request, invalid API key, unsupported time zone, field selection, validation rollback, export and Google save without automatic invitations.
-4. Test each real provider with an authorized personal key and selected supported model; free quotas and prices depend on provider. Gemini/OpenAI default model IDs are editable examples; Claude and Ollama require a model ID. Check localhost CORS/browser policy for Ollama. Do not release until verified.
-5. Sign in with ChatGPT is intentionally disabled, pending hosted-app approval and actual OAuth integration; ChatGPT subscription and standard OpenAI API billing are distinct. No automatic Gemini subscription transfer from Google login. Gmail import and persistent account preferences are not implemented.
+## Security and limitations
+- Experimental only. OpenAI and Google discourage long-lived keys in browsers. Other scripts or extensions can capture them. Use a separate test key with restricted permissions and quotas where supported, revoke after testing and avoid confidential data. The field clears at the start of each confirmed request. No key is written to app storage or committed code. The AI source and key go directly to the provider.
+- Fixed HTTPS provider endpoints; no credential cookies or redirects. Anthropic has an explicit browser-access header. CORS, provider restrictions and browser policies may prevent a request; no automatic relay or fallback.
+- Gemini and OpenAI model IDs are editable examples; Claude and Ollama require a model ID. Ollama requires loopback access and origin permissions. Sign in with ChatGPT is disabled pending approval. Google login and AI subscription do not automatically fund standard API requests. Gmail import and persistent account preferences are not implemented.
+- Review all extracted fields against the source and verify the full event before exporting/saving. AI does not automatically send invitations or save calendars.
 
-Tests use synthetic data, not live model outputs. No provider keys are persisted by this module. Provider and relay infrastructure policies still apply. API keys pass through the relay; never enable request-body logging. Existing Google integration code, config.js and engine are unchanged.
+## Testing
+Serve over HTTP locally with `python3 -m http.server 8080` or GitHub Pages. Run `node --test tests/*.test.cjs tests/*.test.mjs`. Verify real provider calls using restricted test credentials, CORS errors, denied keys, limits, LT/EN, dates, source change/cancellation, field selection, privacy, ICS export and Google save. Verify existing privacy-page contact before publication. Synthetic tests do not establish live API compatibility or semantic quality. Draft development candidate.
