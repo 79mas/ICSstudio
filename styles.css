@@ -186,3 +186,6 @@
 @media(max-width:360px){.mobile-app-ready .shell{padding:0 10px}.mobile-app-ready header{gap:5px}.mobile-app-ready .mobile-chip{font-size:11px;padding:6px 8px}.mobile-app-ready .mobile-fold-toggle{padding:12px}}
 
 @media(min-width:721px){.mobile-people-group>.field{margin-top:20px}.mobile-people-group>.google-panel{margin-top:26px}}
+
+.pwa-update{position:sticky;top:0;z-index:30;display:flex;align-items:center;justify-content:space-between;gap:12px;padding:12px;background:var(--panel);border:1px solid var(--orange);border-radius:8px;margin:8px 0;font-size:13px}.pwa-update button{flex:none;min-height:44px}.pwa-update[hidden]{display:none!important}
+@media(max-width:720px){.mobile-app-ready #mobileAppSettings #mobileCheckUpdate{margin-top:8px}.mobile-app-ready #checkUpdate{display:none!important}}

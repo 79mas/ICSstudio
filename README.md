@@ -1,4 +1,4 @@
-# ICS Studio 2.3 — EXPERIMENTAL
+# ICS Studio 2.3.1 — EXPERIMENTAL
 
 LT / EN kalendoriaus įvykių generatorius: tamsi tema, oranžinis akcentas, GitHub Pages.
 
@@ -51,3 +51,6 @@ Optional manual API key retention (one request / window session / remember on de
 
 ## 2.3
 Dedicated mobile/PWA navigation: Event, Drafts, Settings and separate Review screen. Compact accordion sections, connection status, single analysis action using selected provider (no silent fallback). Existing file/URL readers still populate text and show their rule-based results; AI can analyze that text on request. Drafts remain local downloadable files, not a new database. Desktop workflow and existing Google save/export handlers retained. Native invalid fields reopen their mobile section. Test at widths 360–720px, with Google connected/disconnected, AI modes, draft open/save, review and native validation, keyboard and standalone install. Browser/device QA pending.
+
+## 2.3.1
+PWA update check on return/online, manual check and consent before activating a waiting worker. Network-first fresh app navigation (including version-only query) with offline shell fallback. API credentials are not removed during updates. URL reader unavailable state is displayed until a real endpoint is configured; paste source text as fallback.

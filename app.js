@@ -2221,3 +2221,6 @@ document
   observer.observe(document.documentElement,{attributes:true,attributeFilter:['lang']});
   reflect();
 })();
+
+/* URL reader is optional; do not present an unusable input as functional. */
+(function(){const configured=typeof ICS_CONFIG.urlReaderEndpoint==='string'&&!!ICS_CONFIG.urlReaderEndpoint.trim();$('urlReaderUnavailable').hidden=configured;$('parseUrl').hidden=!configured;$('sourceUrl').disabled=!configured;})();
