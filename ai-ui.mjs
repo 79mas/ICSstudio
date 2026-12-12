@@ -1,4 +1,4 @@
-import {MAX_SOURCE,requestData,output,validate,browserOptions} from './ai-core.mjs?v=2.1-experimental.2';
+import {MAX_SOURCE,requestData,output,validate,browserOptions,httpDiagnostic,completionDiagnostic} from './ai-core.mjs?v=2.1-experimental.3';
 const by=id=>document.getElementById(id);
 function init(){
  const source=by('sourceText');if(!source||by('ai-panel'))return;
@@ -50,11 +50,38 @@ function init(){
   if(!confirm(provider==='local'?tr('Siųsti tekstą į vietinį Ollama serverį?','Send text to your local Ollama server?'):tr('EKSPERIMENTINĖ AI analizė. Raktas naršyklėje gali būti perimtas. Naudokite tik ribotą bandomąjį raktą. Tekstas perduodamas AI tiekėjui, gali būti naudojami jūsų kreditai. Tęsti?','EXPERIMENTAL AI analysis. A browser key may be captured. Use only a restricted test key. The source goes to your AI provider and may consume your credits. Continue?')))return;
   by('ai-key').value='';
   cancel();const run=generation;controller=new AbortController();const signal=controller.signal;const timer=setTimeout(()=>{if(run===generation)controller?.abort();},60000);by('ai-run').disabled=true;status('Analizuojama…','Analyzing…');
-  try{let data;
-   if(provider==='local'){const u=new URL(by('ai-localurl').value);if(!['http:','https:'].includes(u.protocol)||!['localhost','127.0.0.1','[::1]'].includes(u.hostname)||u.username||u.password||u.pathname!=='/'||u.search||u.hash)throw Error('local');const p=requestData(provider,model,'',text,lt()?'lt':'en');const r=await fetch(u.origin+'/api/chat',{method:'POST',headers:{'Content-Type':'application/json'},body:JSON.stringify(p.body),redirect:'error',signal});if(!r.ok)throw Error('http_'+r.status);data=validate(output(provider,await r.json()),text);}
-   else{const p=requestData(provider,model,key,text,lt()?'lt':'en');const r=await fetch(p.url,browserOptions(provider,p,signal));if(!r.ok)throw Error('http_'+r.status);data=validate(output(provider,await r.json()),text);}
+  let phase='setup',httpStatus=null;
+  try{let data,r;
+   const decode=async response=>{httpStatus=response.status;phase='response';let payload;try{payload=await response.json();}catch{if(!response.ok)throw Error(httpDiagnostic(response.status,null));throw Error('response_json');}if(!response.ok)throw Error(httpDiagnostic(response.status,payload));let content;try{content=output(provider,payload);}catch{throw Error(completionDiagnostic(provider,payload));}phase='validation';try{return validate(content,text);}catch{throw Error('invalid_event');}};
+   if(provider==='local'){const u=new URL(by('ai-localurl').value);if(!['http:','https:'].includes(u.protocol)||!['localhost','127.0.0.1','[::1]'].includes(u.hostname)||u.username||u.password||u.pathname!=='/'||u.search||u.hash)throw Error('local');const p=requestData(provider,model,'',text,lt()?'lt':'en');phase='network';r=await fetch(u.origin+'/api/chat',{method:'POST',headers:{'Content-Type':'application/json'},body:JSON.stringify(p.body),redirect:'error',signal});data=await decode(r);}
+   else{const p=requestData(provider,model,key,text,lt()?'lt':'en');phase='network';r=await fetch(p.url,browserOptions(provider,p,signal));data=await decode(r);}
    if(run!==generation)return;if(source.value!==text){status('Šaltinis pasikeitė. Analizuokite iš naujo.','Source changed. Analyze again.');return;}result=data;snapshot=text;render();status('Analizė baigta. Rezultatas dar neperkeltas.','Analysis finished. Nothing applied yet.');
-  }catch(e){if(run!==generation)return;const msg=e.message;if(msg==='http_429')status('Pasiektas užklausų arba kreditų limitas.','Rate or credit limit reached.');else if(msg==='http_401'||msg==='http_403')status('Patikrinkite API raktą, tiekėjo leidimus ir kvotas.','Check API key, provider permissions and quotas.');else status('AI analizė nepavyko. Galimas CORS arba tiekėjo apribojimas. Patikrinkite modelį, ryšį ir limitus. Forma nepakeista.','AI analysis failed. Browser CORS or provider restrictions may apply. Check model, connectivity and limits. Form unchanged.');}finally{clearTimeout(timer);if(run===generation){controller=null;by('ai-run').disabled=false;}}
+   }catch(e){if(run!==generation)return;
+   const messages={
+    quota:['Nepakanka OpenAI API kreditų arba pasiektas išlaidų limitas.','Insufficient OpenAI API credits or spending limit reached.'],
+    rate:['Viršytas užklausų dažnio limitas. Bandykite vėliau.','Rate limit exceeded. Try later.'],
+    limit:['Pasiektas tiekėjo užklausų arba kreditų limitas.','Provider rate or quota limit reached.'],
+    bad_request:['AI tiekėjas atmetė užklausos parametrus. Patikrinkite modelį ir API suderinamumą.','Provider rejected request parameters. Check model and API compatibility.'],
+    authentication:['API raktas nepriimtas.','API key not accepted.'],
+    permission:['Tiekėjas nesuteikė prieigos. Patikrinkite rakto ir projekto leidimus.','Provider denied access. Check key and project permissions.'],
+    model_not_found:['Modelis arba API adresas nerastas. Patikrinkite modelio ID.','Model or API endpoint not found. Check model ID.'],
+    provider_server:['AI tiekėjo serverio klaida.','AI provider server error.'],
+    timeout:['Baigėsi užklausos laukimo laikas.','Request timed out.'],
+    truncated:['AI atsakymas nutrūko pasiekus išvesties limitą.','AI response was truncated at its output limit.'],
+    blocked:['AI tiekėjas užblokavo arba atsisakė pateikti atsakymą.','AI provider blocked or refused the response.'],
+    incomplete:['AI tiekėjas nepateikė užbaigto atsakymo.','AI provider did not return a complete response.'],
+    response_json:['Tiekėjo atsakymas nėra tinkamas JSON.','Provider response is not valid JSON.'],
+    invalid_event:['AI atsakymas neatitinka kalendoriaus įvykio formato.','AI response does not match the calendar event format.'],
+    model:['Netinkamas modelio ID formatas.','Invalid model ID format.'],
+    local:['Netinkamas vietinio Ollama serverio adresas.','Invalid local Ollama server address.'],
+    http_other:['AI tiekėjas grąžino HTTP klaidą.','AI provider returned an HTTP error.'],
+    network:['Naršyklei nepavyko gauti atsakymo. Galimas CORS, tinklo arba naršyklės apribojimas.','Browser could not receive a response. Possible CORS, network or browser restriction.'],
+    unknown:['AI analizės vidinė klaida.','Internal AI analysis error.']
+   };
+   const code=signal.aborted?'timeout':Object.hasOwn(messages,e.message)?e.message:phase==='network'?'network':'unknown';
+   const suffix=' ['+provider+' / '+code+(httpStatus===null?'':' / HTTP '+httpStatus)+']';
+   status(messages[code][0]+' Forma nepakeista.'+suffix,messages[code][1]+' Form unchanged.'+suffix);
+  }finally{clearTimeout(timer);if(run===generation){controller=null;by('ai-run').disabled=false;}}
  };
  by('ai-apply').onclick=()=>{
   if(!result||source.value!==snapshot){clearResult();return status('Šaltinis pasikeitė.','Source changed.');}

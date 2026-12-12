@@ -50,3 +50,25 @@ export function browserOptions(provider,request,signal){
  if(provider==="claude")headers["anthropic-dangerous-direct-browser-access"]="true";
  return {method:"POST",headers,body:JSON.stringify(request.body),redirect:"error",credentials:"omit",cache:"no-store",referrerPolicy:"no-referrer",signal};
 }
+
+export function httpDiagnostic(status,body){
+ const e=body?.error;
+ const code=typeof e==="object"&&e!==null?e.code:null;
+ if(status===429&&code==="insufficient_quota")return "quota";
+ if(status===429&&code==="rate_limit_exceeded")return "rate";
+ if(status===429)return "limit";
+ if(status===400)return "bad_request";
+ if(status===401)return "authentication";
+ if(status===403)return "permission";
+ if(status===404)return "model_not_found";
+ if(status===408||status===504)return "timeout";
+ if(status>=500)return "provider_server";
+ return "http_other";
+}
+
+export function completionDiagnostic(provider,data){
+ const finish=provider==="gemini"?data?.candidates?.[0]?.finishReason:provider==="openai"?data?.choices?.[0]?.finish_reason:provider==="claude"?data?.stop_reason:data?.done_reason;
+ if(["MAX_TOKENS","max_tokens","length"].includes(finish))return "truncated";
+ if(["SAFETY","RECITATION","PROHIBITED_CONTENT","content_filter","refusal"].includes(finish)||data?.promptFeedback?.blockReason||data?.choices?.[0]?.message?.refusal)return "blocked";
+ return "incomplete";
+}
