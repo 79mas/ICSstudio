@@ -28,6 +28,7 @@ export function validate(raw,source){
 export function requestData(provider,model,key,source,lang){
  if(typeof model!=="string"||!/^[a-zA-Z0-9][a-zA-Z0-9._:/-]{0,119}$/.test(model)||model.includes(".."))throw Error("model");
  const system=prompt(lang),user=JSON.stringify({source});
+ if(provider==="router")return {url:"https://openrouter.ai/api/v1/chat/completions",headers:{Authorization:"Bearer "+key},body:{model:"openrouter/auto",messages:[{role:"system",content:system},{role:"user",content:user}],response_format:{type:"json_schema",json_schema:{name:"event",strict:true,schema}},provider:{require_parameters:true},max_tokens:4096,stream:false}};
  if(provider==="openai")return {url:"https://api.openai.com/v1/chat/completions",headers:{Authorization:"Bearer "+key},body:{model,store:false,messages:[{role:"system",content:system},{role:"user",content:user}],response_format:{type:"json_schema",json_schema:{name:"event",strict:true,schema}},max_completion_tokens:4096}};
  if(provider==="gemini"){if(!/^[a-zA-Z0-9._-]+$/.test(model))throw Error("model");return {url:"https://generativelanguage.googleapis.com/v1beta/models/"+model+":generateContent",headers:{"x-goog-api-key":key},body:{systemInstruction:{parts:[{text:system}]},contents:[{role:"user",parts:[{text:user}]}],generationConfig:{responseMimeType:"application/json",maxOutputTokens:4096}}};}
  if(provider==="claude")return {url:"https://api.anthropic.com/v1/messages",headers:{"x-api-key":key,"anthropic-version":"2023-06-01"},body:{model,max_tokens:4096,system,messages:[{role:"user",content:user}]}};
@@ -36,7 +37,7 @@ export function requestData(provider,model,key,source,lang){
 }
 
 export function output(provider,data){
- if(provider==="openai"){const c=data.choices?.[0];if(c?.finish_reason!=="stop"||c.message?.refusal)throw Error("incomplete");return c.message.content;}
+ if(provider==="openai"||provider==="router"){const c=data.choices?.[0];if(c?.finish_reason!=="stop"||c.message?.refusal)throw Error("incomplete");return c.message.content;}
  if(provider==="gemini"){const c=data.candidates?.[0];if(c?.finishReason!=="STOP")throw Error("incomplete");return c.content?.parts?.filter(p=>!p.thought).map(p=>p.text||"").join("");}
  if(provider==="claude"){if(data.stop_reason!=="end_turn")throw Error("incomplete");return data.content?.filter(p=>p.type==="text").map(p=>p.text).join("");}
  if(provider==="local"){if(!data.done||data.done_reason==="length")throw Error("incomplete");return data.message?.content;}
@@ -44,7 +45,7 @@ export function output(provider,data){
 }
 
 export function browserOptions(provider,request,signal){
- const expected={openai:"https://api.openai.com/",gemini:"https://generativelanguage.googleapis.com/",claude:"https://api.anthropic.com/"};
+ const expected={router:"https://openrouter.ai/",openai:"https://api.openai.com/",gemini:"https://generativelanguage.googleapis.com/",claude:"https://api.anthropic.com/"};
  if(!Object.hasOwn(expected,provider)||typeof request.url!=="string"||!request.url.startsWith(expected[provider]))throw Error("provider");
  const headers={"Content-Type":"application/json",...request.headers};
  if(provider==="claude")headers["anthropic-dangerous-direct-browser-access"]="true";
@@ -57,6 +58,7 @@ export function httpDiagnostic(status,body){
  if(status===429&&code==="insufficient_quota")return "quota";
  if(status===429&&code==="rate_limit_exceeded")return "rate";
  if(status===429)return "limit";
+ if(status===402)return "quota";
  if(status===400)return "bad_request";
  if(status===401)return "authentication";
  if(status===403)return "permission";
@@ -67,7 +69,7 @@ export function httpDiagnostic(status,body){
 }
 
 export function completionDiagnostic(provider,data){
- const finish=provider==="gemini"?data?.candidates?.[0]?.finishReason:provider==="openai"?data?.choices?.[0]?.finish_reason:provider==="claude"?data?.stop_reason:data?.done_reason;
+ const finish=provider==="gemini"?data?.candidates?.[0]?.finishReason:(provider==="openai"||provider==="router")?data?.choices?.[0]?.finish_reason:provider==="claude"?data?.stop_reason:data?.done_reason;
  if(["MAX_TOKENS","max_tokens","length"].includes(finish))return "truncated";
  if(["SAFETY","RECITATION","PROHIBITED_CONTENT","content_filter","refusal"].includes(finish)||data?.promptFeedback?.blockReason||data?.choices?.[0]?.message?.refusal)return "blocked";
  return "incomplete";

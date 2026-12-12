@@ -1,4 +1,4 @@
-# ICS Studio 2.1 — EXPERIMENTAL
+# ICS Studio 2.2 — EXPERIMENTAL
 
 LT / EN kalendoriaus įvykių generatorius: tamsi tema, oranžinis akcentas, GitHub Pages.
 
@@ -39,3 +39,6 @@ Visa diegimo instrukcija: **DIEGIMAS.md**. Pakeitimai ir ribos: **ATNAUJINIMAS.m
 Reikia Node.js 22 arba naujesnio. `node --test tests/*.test.cjs tests/*.test.mjs`.
 
 Google testai naudoja imituotus atsakymus. Jie nesiunčia kvietimų. Tikras OAuth ir API įrašymas turi būti išbandytas su jūsų projektu. PDF/DOCX skaitytuvams ir Google bibliotekai reikia interneto. Naršyklės IANA laiko juostų duomenys turi būti atnaujinti.
+
+## 2.2
+OpenRouter PKCE, built-in browser AI when supported, advanced BYOK, installable PWA. No new server. See AI_INTEGRATION.md for limits and manual QA.
