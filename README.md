@@ -1,4 +1,4 @@
-# ICS Studio 2.2 — EXPERIMENTAL
+# ICS Studio 2.2.1 — EXPERIMENTAL
 
 LT / EN kalendoriaus įvykių generatorius: tamsi tema, oranžinis akcentas, GitHub Pages.
 
@@ -42,3 +42,6 @@ Google testai naudoja imituotus atsakymus. Jie nesiunčia kvietimų. Tikras OAut
 
 ## 2.2
 OpenRouter PKCE, built-in browser AI when supported, advanced BYOK, installable PWA. No new server. See AI_INTEGRATION.md for limits and manual QA.
+
+## 2.2.1
+Ordered workflow: optional integrations, source and analysis, event data, calendar/attendees, final preview, review and save. Mobile navigation goes to integrations and final review; save buttons no longer live above the form.

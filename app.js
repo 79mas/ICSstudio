@@ -1134,6 +1134,8 @@ function download(data, name, type) {
 $('event-form').addEventListener('input', event => {
   if (
     event.target.id === 'reviewed' ||
+    event.target.closest('#aiAnalysisMount') ||
+    event.target.id === 'contactQuery' ||
     event.target.id.startsWith('source')
   ) {
     return;
@@ -1155,6 +1157,8 @@ $('event-form').addEventListener('input', event => {
 $('event-form').addEventListener('change', event => {
   if (
     event.target.id === 'reviewed' ||
+    event.target.closest('#aiAnalysisMount') ||
+    event.target.id === 'contactQuery' ||
     event.target.id.startsWith('source') ||
     event.target.id === 'candidate'
   ) {
@@ -2038,6 +2042,7 @@ $('saveGoogle').onclick = async () => {
 
     $('event-form').inert = true;
     document.querySelector('.workspace-tools').inert = true;
+    $('integrations').inert = true;
     document.querySelector('.google-panel').inert = true;
 
     revision(result.e);
@@ -2093,6 +2098,7 @@ $('saveGoogle').onclick = async () => {
 
     $('event-form').inert = false;
     document.querySelector('.workspace-tools').inert = false;
+    $('integrations').inert = false;
     document.querySelector('.google-panel').inert = false;
 
     preview();
@@ -2179,7 +2185,7 @@ language(lang);
 
 document
   .querySelectorAll(
-    'a[href="#googleIntegration"],a[href="#eventPreview"]'
+    'a[href="#googleIntegration"],a[href="#eventPreview"],a[href="#integrations"]'
   )
   .forEach(link => {
     link.addEventListener('click', () => {
@@ -2190,3 +2196,25 @@ document
       target.focus({ preventScroll: true });
     });
   });
+
+/* 2.2.1: connection controls are available at the top and at the calendar step.
+   Only the original Google handlers perform authorization/saving. */
+(function setupFlow(){
+  const topConnect=$('googleTopConnect'),topDisconnect=$('googleTopDisconnect');
+  function reflect(){
+    const connected=!$('googleFields').hidden;
+    topConnect.hidden=connected;
+    topDisconnect.hidden=!connected;
+    topConnect.disabled=$('connectGoogle').disabled;
+    $('googleSaveActions').hidden=!connected;
+    $('googleTopStatus').textContent=connected?say('Prisijungta.','Connected.'):($('googleStatus').textContent||say('Neprisijungta.','Not connected.'));
+  }
+  topConnect.onclick=()=>$('connectGoogle').click();
+  topDisconnect.onclick=()=>$('disconnectGoogle').click();
+  const observer=new MutationObserver(reflect);
+  observer.observe($('googleFields'),{attributes:true,attributeFilter:['hidden']});
+  observer.observe($('connectGoogle'),{attributes:true,attributeFilter:['disabled','hidden']});
+  observer.observe($('googleStatus'),{childList:true,subtree:true,characterData:true});
+  observer.observe(document.documentElement,{attributes:true,attributeFilter:['lang']});
+  reflect();
+})();

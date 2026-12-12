@@ -22,3 +22,51 @@
 @media(max-width:940px){#googleFields{grid-template-columns:1fr 1fr}.google-step:last-of-type{grid-column:1/-1}}
 @media(max-width:720px){.google-panel{grid-template-columns:1fr;padding:18px;gap:14px}.google-panel .google-connect{width:100%}#googleFields{grid-template-columns:1fr;gap:20px}.google-step+.google-step{padding-top:18px;border-top:1px solid var(--line)}.google-intro h2{font-size:17px}.google-shortcut{display:none}.grid{grid-template-columns:1fr}.full{grid-column:1/-1}.date-pair{grid-template-columns:minmax(0,1fr) 112px}.mobile-actions{position:fixed;z-index:10;bottom:0;left:0;right:0;display:grid;grid-template-columns:1fr 1fr;gap:10px;padding:10px 18px calc(10px + env(safe-area-inset-bottom));background:var(--bg);border-top:1px solid var(--line)}.mobile-actions a{min-height:44px;display:flex;align-items:center;justify-content:center;text-decoration:none;border:1px solid var(--line);border-radius:8px;color:var(--text);font-size:14px;font-weight:600}.mobile-actions a:first-child{background:var(--orange);color:var(--bg);border-color:var(--orange)}body{padding-bottom:calc(76px + env(safe-area-inset-bottom))}.import-field{padding:12px}.import-field-value{margin-left:0}.source-evidence{margin-left:0}#googleIntegration,#eventPreview{scroll-margin-bottom:90px}}
 @media(max-width:360px){.shell{padding:0 12px}.form-card{padding:16px}.import-panel{padding:12px}.date-pair{grid-template-columns:minmax(0,1fr) 100px}.google-intro{gap:10px}.google-symbol{width:34px;height:34px;font-size:20px}}
+
+/* 2.2.1: ordered event creation flow, shared by desktop, mobile and PWA. */
+.shell{max-width:980px}
+.layout{grid-template-columns:minmax(0,1fr);gap:20px}
+.workspace-tools{gap:8px}
+.integration-hub{padding:18px;border:1px solid var(--line);border-radius:12px;background:var(--panel);scroll-margin-top:16px}
+.integration-hub h2{margin-bottom:14px}
+.integration-grid{display:grid;grid-template-columns:minmax(0,1fr) minmax(0,1fr);gap:12px}
+.integration-card{min-width:0;padding:14px;border:1px solid var(--line);border-radius:9px}
+.integration-card h3{margin:0 0 8px;font-size:15px}
+.integration-controls{display:flex;flex-wrap:wrap;gap:8px;margin-top:12px}
+.integration-controls .subbutton{min-height:44px}
+.jump-link{display:inline-flex;align-items:center;text-decoration:none}
+#aiSettings{scroll-margin-top:16px}
+#aiSettings .ics-ai{padding:0;border:0;margin:0}
+#aiSettings .ics-ai>p{margin-top:0}
+#aiSettings #ai-options>button{margin-top:8px}
+#aiSettings #ai-router-login{margin:8px 0}
+#aiSettings #ai-router-codebox{margin-top:8px}
+.source-actions{margin-top:16px}
+.source-buttons{display:flex;gap:8px;flex-wrap:wrap;align-items:stretch}
+.source-buttons button{min-height:46px}
+.ai-primary{border-color:var(--orange);color:var(--focus)}
+#aiAnalysisMount{overflow-wrap:anywhere}
+#aiAnalysisMount #ai-review{margin-top:12px}
+#aiAnalysisMount .ics-ai-field{background:var(--input)}
+#aiAnalysisMount #ai-warnings{color:#f5b879}
+#event-form>.google-panel{margin-top:26px;grid-template-columns:minmax(0,1fr) auto}
+#googleFields{grid-template-columns:repeat(2,minmax(0,1fr))}
+.google-step:last-of-type{grid-column:auto}
+#eventPreview{scroll-margin-top:16px}
+.final-section .final-preview{position:relative;margin:0 0 18px;padding:18px}
+.final-preview .preview-tag{margin-bottom:10px}
+.final-preview .date-badge{float:right;margin:0 0 12px 12px}
+.final-preview .summary{clear:both;grid-template-columns:repeat(2,minmax(0,1fr))}
+#reviewSection{border-top:0;padding:0;margin:16px 0}
+#reviewSection h2{margin-bottom:12px}
+#reviewSection .check{align-items:flex-start}
+.final-actions{display:grid;gap:10px;margin-top:18px}
+.final-actions .download{margin:0;min-height:48px}
+.final-actions #googleSaveActions{display:grid;gap:10px}
+.final-actions #saveProject{min-height:44px}
+#googleStatus,#feedback{margin-top:12px}
+#googleStatus:empty,#feedback:empty{display:none}
+.mobile-actions a:first-child{background:transparent;color:var(--text);border-color:var(--line)}
+.mobile-actions a:last-child{background:var(--orange);color:var(--bg);border-color:var(--orange)}
+@media(max-width:720px){.integration-grid,#googleFields,.final-preview .summary{grid-template-columns:1fr}#event-form>.google-panel{grid-template-columns:1fr}.integration-hub{padding:14px}.integration-card{padding:12px}.source-buttons{display:grid;grid-template-columns:1fr 1fr}.source-buttons button,#aiRunMount button{width:100%}.final-preview .date-badge{float:none;margin:0 0 10px}.final-section{scroll-margin-bottom:90px}}
+@media(max-width:380px){.source-buttons{grid-template-columns:1fr}}
