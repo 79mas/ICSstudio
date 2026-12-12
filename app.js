@@ -114,8 +114,8 @@ const words = {
   preview: ['Įvykio peržiūra', 'Event preview'],
   download: ['Atsisiųsti .ics', 'Download .ics'],
   localNote: [
-    'Įvykio duomenys lieka jūsų naršyklėje. Jokios paskyros. Jokio siuntimo į serverį.',
-    'Your event stays in your browser. No account. No data sent to a server.'
+    'Įprasta analizė vyksta naršyklėje. AI ir Google integracijos siunčia duomenis tik jas naudojant. Nuorodos skaitomos per paslaugą.',
+    'Standard extraction is local. AI and Google integrations send data only when used. URLs use a reader service.'
   ],
   footer: ['Vienas failas. Jūsų kalendoriuje.', 'One file. In your calendar.'],
   newEvent: ['Naujas įvykis', 'New event'],
