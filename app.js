@@ -426,7 +426,7 @@ const fieldIds = [
   'durationMode',
   'monthRule',
   'gap',
-  'exceptions'
+  'exceptions','repeatLength','repeatUnit','eventColor'
 ];
 
 let identity = fresh();
@@ -587,6 +587,7 @@ function read() {
     event.privacy = 'PUBLIC';
     event.busy = 'OPAQUE';
     event.status = 'CONFIRMED';
+    event.eventColor = '';
   }
 
   return event;
@@ -672,7 +673,7 @@ function durationFromEnd() {
 function sync(id) {
   try {
     if (id === 'advanced' && !$('advanced').checked) {
-      $('zoneMode').value = 'wall';
+      // Time rules are separate from advanced event options.
 
       if (!$('allDay').checked) {
         durationFromEnd();
@@ -781,6 +782,7 @@ function visibility() {
   $('repeatFields').hidden = !repeat;
   $('interval').disabled = !repeat;
   $('repeatEnd').disabled = !repeat;
+  const period=repeat&&$('repeatEnd').value==='period';$('periodField').hidden=!period;$('repeatLength').disabled=!period;$('repeatUnit').disabled=!period;$('monthRuleField').hidden=!(repeat&&$('frequency').value==='MONTHLY');
 
   for (const [id, enabled] of [
     ['count', repeat && $('repeatEnd').value === 'count'],
@@ -880,6 +882,7 @@ function preview() {
     identity.sequence;
 
   $('importWarning').hidden = !imported;
+  window.ICS_QA_REFRESH?.();
 }
 
 function addAlarm(
@@ -1135,7 +1138,7 @@ $('event-form').addEventListener('input', event => {
   if (
     event.target.id === 'reviewed' ||
     event.target.closest('#aiAnalysisMount') ||
-    event.target.id === 'contactQuery' ||
+    event.target.id === 'contactQuery' || event.target.classList.contains('format-proxy') ||
     event.target.id.startsWith('source')
   ) {
     return;
@@ -1158,7 +1161,7 @@ $('event-form').addEventListener('change', event => {
   if (
     event.target.id === 'reviewed' ||
     event.target.closest('#aiAnalysisMount') ||
-    event.target.id === 'contactQuery' ||
+    event.target.id === 'contactQuery' || event.target.classList.contains('format-proxy') ||
     event.target.id.startsWith('source') ||
     event.target.id === 'candidate'
   ) {
@@ -1308,6 +1311,7 @@ $('openProject').onchange = async () => {
       return;
     }
 
+    $('repeatLength').value='5';$('repeatUnit').value='weeks';$('eventColor').value='';
     for (const id of fieldIds) {
       if (typeof data.fields[id] === 'string') {
         $(id).value = data.fields[id];
@@ -1333,7 +1337,7 @@ $('openProject').onchange = async () => {
     invalidate();
     visibility();
     preview();
-    window.ICS_MOBILE_EVENT_READY?.();
+    window.ICS_QA_FORCE?.();window.ICS_MOBILE_EVENT_READY?.();
   } catch (err) {
     error(err);
   } finally {
@@ -1354,6 +1358,8 @@ $('newEvent').onclick = () => {
   }
 
   $('event-form').reset();
+  window.ICS_RESET_AI?.();$('importStatus').textContent='';$('contactsResult').replaceChildren();$('contactsStatus').textContent='';
+  window.ICS_APPLY_DEFAULTS?.(true);
 
   identity = fresh();
   imported = false;
@@ -1365,11 +1371,13 @@ $('newEvent').onclick = () => {
   oldZone = $('zone').value;
 
   initialize();
+  window.ICS_APPLY_DEFAULTS?.(false);
   invalidate();
   visibility();
   preview();
-  window.ICS_MOBILE_EVENT_READY?.();
+  window.ICS_QA_FORCE?.();window.ICS_MOBILE_EVENT_READY?.();
 };
+$('clearEvent').onclick=()=>$('newEvent').click();
 
 function initialize() {
   const now = Date.now();
@@ -1797,6 +1805,7 @@ async function googleConnect(contacts = false) {
     }
 
     $('googleFields').hidden = false;
+    $('connectContacts').hidden=GoogleCalendar.hasContacts();
     $('connectGoogle').hidden = true;
     $('disconnectGoogle').hidden = false;
 
@@ -1810,7 +1819,7 @@ async function googleConnect(contacts = false) {
 }
 
 $('connectGoogle').onclick = () => googleConnect();
-$('connectContacts').onclick = () => googleConnect(true);
+$('connectContacts').onclick = async () => {await googleConnect(true);$('contactsStatus').textContent=GoogleCalendar.hasContacts()?say('Kontaktų paieška įjungta.','Contact search enabled.'):($('googleStatus').textContent||say('Leidimas nesuteiktas.','Permission not granted.'));};
 
 $('disconnectGoogle').onclick = async () => {
   try {
@@ -1818,6 +1827,7 @@ $('disconnectGoogle').onclick = async () => {
     try{localStorage.removeItem('ics-google-hint');}catch{}
 
     $('googleFields').hidden = true;
+    $('connectContacts').hidden=false;
     $('connectGoogle').hidden = false;
     $('disconnectGoogle').hidden = true;
 
@@ -1843,7 +1853,10 @@ $('searchContacts').onclick = async () => {
   $('searchContacts').disabled = true;
 
   try {
+    $('contactsStatus').textContent=say('Ieškoma…','Searching…');
+    if(!GoogleCalendar.hasContacts()){await googleConnect(true);if(!GoogleCalendar.hasContacts())throw Error('contactsPermission');}
     const rows = await GoogleCalendar.contacts(query);
+    $('contactsStatus').textContent=rows.length?say('Pasirinkite kontaktą, kurį norite pridėti.','Select a contact to add.'):say('Kontaktų nerasta. Galite įvesti el. paštą tiesiogiai.','No contacts found. Enter an email directly.');
 
     $('contactsResult').replaceChildren();
 
@@ -1872,7 +1885,7 @@ $('searchContacts').onclick = async () => {
 
         $('attendees').value = existing.join('\n');
 
-        invalidate();
+        invalidate();preview();
 
         button.disabled = true;
         button.textContent =
@@ -1886,7 +1899,7 @@ $('searchContacts').onclick = async () => {
       $('contactsResult').append(button);
     }
   } catch (err) {
-    error(err, 'googleStatus');
+    error(err, 'contactsStatus');
   } finally {
     $('searchContacts').disabled = false;
   }
@@ -2045,6 +2058,7 @@ $('saveGoogle').onclick = async () => {
     }
 
     $('event-form').inert = true;
+    $('mobileAppSettings').inert=true;
     document.querySelector('.workspace-tools').inert = true;
     $('integrations').inert = true;
     document.querySelector('.google-panel').inert = true;
@@ -2101,6 +2115,7 @@ $('saveGoogle').onclick = async () => {
     $('saveGoogle').disabled = false;
 
     $('event-form').inert = false;
+    $('mobileAppSettings').inert=false;
     document.querySelector('.workspace-tools').inert = false;
     $('integrations').inert = false;
     document.querySelector('.google-panel').inert = false;

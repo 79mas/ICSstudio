@@ -94,7 +94,8 @@
   if(mq.matches)setScreen('event',{scroll:false});
   mq.addEventListener('change',()=>{if(mq.matches){$('sourceSection').open=true;setScreen(screen,{scroll:false});}else delete document.body.dataset.mobileScreen;});
   for(const [id,target] of [['homeBrand','event'],['mobileHeaderSettings','settings'],['mobileGoogleStatus','settings'],['mobileAIStatus','settings'],['mobileTabEvent','event'],['mobileTabDrafts','drafts'],['mobileTabSettings','settings'],['mobileReview','review'],['mobileBack','event']])$(id).onclick=()=>setScreen(target);
-  window.ICS_MOBILE_OPEN_SETTINGS=()=>{if(mq.matches)setScreen('settings');};
+  window.ICS_MOBILE_OPEN_SETTINGS=()=>{if(mq.matches)setScreen('settings');else window.ICS_DESKTOP_SETTINGS?.(true);};
+  window.ICS_MOBILE_HOME=()=>{if(mq.matches)setScreen('event');};
   window.ICS_MOBILE_EVENT_READY=()=>{if(mq.matches){setScreen('event');openSection($('eventDetailsSection'));}};
   $('mobileNew').onclick=()=>$('newEvent').click();
   $('mobileSaveDraft').onclick=()=>{$('saveProject').click();};

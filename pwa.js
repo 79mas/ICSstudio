@@ -5,7 +5,7 @@
  function init(){
   const $=id=>document.getElementById(id),b=$('installApp'),hint=$('installHint'),notice=$('pwaUpdateNotice'),message=$('pwaUpdateText'),apply=$('pwaApplyUpdate');
   if(!b||!notice)return;
-  const show=(a,c,canApply=false)=>{notice.hidden=false;message.textContent=tr(a,c);apply.hidden=!canApply;};
+  let timer;const show=(a,c,canApply=false)=>{clearTimeout(timer);notice.hidden=false;message.textContent=tr(a,c);apply.hidden=!canApply;if(!canApply)timer=setTimeout(()=>{notice.hidden=true;},5000);};$('pwaDismiss').onclick=()=>{clearTimeout(timer);notice.hidden=true;};
   const updateInstall=()=>{b.hidden=standalone();};updateInstall();
   window.addEventListener('beforeinstallprompt',e=>{e.preventDefault();deferred=e;updateInstall();});
   window.addEventListener('appinstalled',()=>{deferred=null;b.hidden=true;hint.hidden=true;});

@@ -191,3 +191,13 @@
 @media(max-width:720px){.mobile-app-ready #mobileAppSettings #mobileCheckUpdate{margin-top:8px}.mobile-app-ready #checkUpdate{display:none!important}}
 
 .brand{border:0;background:none;color:var(--text);padding:0;text-align:left;cursor:pointer}#rememberCalendar{flex:none}#mobileAppSettings #settingsLanguage{margin:8px 0 16px}#geminiReadUrl{min-height:44px;border-color:var(--orange);color:var(--focus)}
+
+/* 2.5: desktop settings view, consistent blocks and format controls. */
+[hidden]{display:none!important}.format-native{position:absolute!important;width:1px!important;height:1px!important;opacity:0;pointer-events:none;min-height:0!important;padding:0!important;border:0!important}
+.format-proxy{min-width:0}.color-palette{display:flex;flex-wrap:wrap;gap:8px}.color-palette button{width:30px;height:30px;border-radius:50%;border:2px solid transparent}.color-palette button[aria-pressed=true]{outline:2px solid var(--text);outline-offset:3px}
+#backTop{position:fixed;right:16px;bottom:18px;z-index:25;background:var(--panel);border-color:var(--orange);width:44px;height:44px;font-size:20px}
+.message-close{padding:1px 9px;min-height:32px;margin:4px 0}
+#event-form>#eventDetailsSection,#event-form>#eventTimeSection,#event-form>#eventReminderSection,#event-form>#eventAdvancedSection,#eventPreview{border:1px solid var(--line);border-radius:12px;padding:20px;margin-top:18px}
+#eventPreview .section-title{margin-bottom:16px}.settings-top{margin-bottom:16px}.settings-options{margin:12px 0}#applyTimeDefaults{margin:12px 0}#clearEvent{color:var(--muted)}
+@media(min-width:721px){body:not(.desktop-settings) #integrations{display:none!important}body.desktop-settings #mobileAppSettings{display:block!important;background:var(--panel);padding:20px;border:1px solid var(--line);border-radius:12px}body.desktop-settings #event-form,body.desktop-settings .workspace-tools,body.desktop-settings .intro{display:none!important}body.desktop-settings #integrations{display:block!important}body.desktop-settings #mobileInstall,body.desktop-settings #mobileCheckUpdate{display:none!important}body.desktop-settings #mobileAppSettings #settingsLanguage{max-width:320px}.form-card{padding:20px}}
+@media(max-width:720px){#backTop{bottom:calc(145px + env(safe-area-inset-bottom));right:10px} .mobile-app-ready #event-form>.mobile-fold{padding:0;margin:0}.mobile-app-ready #eventPreview{padding:0;border:0;margin:0}.mobile-app-ready #mobileAppSettings .settings-options{grid-template-columns:1fr}}

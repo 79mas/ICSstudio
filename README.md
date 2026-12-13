@@ -1,4 +1,4 @@
-# ICS Studio 2.4 — EXPERIMENTAL
+# ICS Studio 2.5 — EXPERIMENTAL
 
 LT / EN kalendoriaus įvykių generatorius: tamsi tema, oranžinis akcentas, GitHub Pages.
 
@@ -57,3 +57,6 @@ PWA update check on return/online, manual check and consent before activating a 
 
 ## 2.4
 Gemini URL context with confirmed retrieval; Google account hint (not persistent token); home navigation and LT/EN settings. Dark theme only. Live integration tests pending.
+
+## 2.5
+Separate desktop connection/settings view, date/time format preferences, repeat by duration/count/date, Google color, contact permission guidance, URL quote corroboration, clear event and back to top. Period ends before the calendar anniversary (inclusive last day); max 5 years/1000 events. URL quotations are model-reported, not independently verified. Live API and phone QA pending.
