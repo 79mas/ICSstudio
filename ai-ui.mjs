@@ -45,7 +45,7 @@ function init(){
  }
  new MutationObserver(translate).observe(document.documentElement,{attributes:true,attributeFilter:['lang']});translate();
  function clearResult(){result=null;snapshot='';by('ai-review').hidden=true;by('ai-fields').replaceChildren();by('ai-warnings').replaceChildren();}
- window.ICS_RESET_AI=()=>cancel();
+ window.ICS_RESET_AI=()=>{cancel();by('ai-status').textContent='';};
  function cancel(){generation++;controller?.abort();controller=null;by('ai-run').disabled=false;clearResult();}
  function routerStatus(a,b){by('ai-router-state').textContent=tr(a,b);updateMobileState();}
  function closePending(){authEpoch++;if(pending?.popup&&!pending.popup.closed)try{pending.popup.close();}catch{}pending=null;by('ai-router-code').value='';by('ai-router-codebox').hidden=true;}

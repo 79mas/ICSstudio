@@ -22,5 +22,5 @@ window.ICS_AI_APPLY=function(fields){
   if(own('endDate')||own('endTime'))durationFromEnd();
  }
  }catch(err){for(const [k,v] of Object.entries(before))$(k).value=v;$('allDay').checked=beforeAll;visibility();foldField('start');foldField('end');preview();throw err;}
- timeError='';$('timeFeedback').textContent='';imported=true;oldZone=$('zone').value;invalidate();visibility();foldField('start');foldField('end');preview();
+ timeError='';$('timeFeedback').textContent='';imported=true;oldZone=$('zone').value;invalidate();visibility();foldField('start');foldField('end');preview();window.ICS_QA_FORCE?.();
 };

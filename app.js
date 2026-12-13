@@ -674,12 +674,7 @@ function sync(id) {
   try {
     if (id === 'advanced' && !$('advanced').checked) {
       // Time rules are separate from advanced event options.
-
-      if (!$('allDay').checked) {
-        durationFromEnd();
-      }
-
-      $('durationMode').value = 'elapsed';
+      return;
     } else if (id === 'allDay') {
       $('duration').value = 1;
       $('durationUnit').value = $('allDay').checked ? '1440' : '60';
@@ -1750,7 +1745,7 @@ $('applyImport').onclick = () => {
     visibility();
     preview();
 
-    $('title').focus();
+    window.ICS_QA_FORCE?.();$('title').focus();
   } catch (err) {
     imported = true;
     timeError = err.message;
@@ -1770,6 +1765,7 @@ async function googleConnect(contacts = false) {
   button.disabled = true;
 
   try {
+    const previousCalendar=$('calendar').value,previousAccount=GoogleCalendar.account?.sub;
     const who = await GoogleCalendar.authorize(contacts, $('rememberCalendar').checked ? calendarHint() : '');
     if($('rememberCalendar').checked)try{localStorage.setItem('ics-google-hint',who.sub);}catch{}
     calendarList = await GoogleCalendar.calendars();
@@ -1787,7 +1783,7 @@ async function googleConnect(contacts = false) {
       );
     });
 
-    const bound = identity.google?.calendar;
+    const bound = identity.google?.calendar||(previousAccount===who.sub?previousCalendar:'');
 
     if (
       bound &&
@@ -2221,12 +2217,12 @@ document
 (function setupFlow(){
   const topConnect=$('googleTopConnect'),topDisconnect=$('googleTopDisconnect');
   function reflect(){
-    const connected=!$('googleFields').hidden;
+    const connected=!$('googleFields').hidden&&GoogleCalendar.isAuthorized();
     topConnect.hidden=connected;
     topDisconnect.hidden=!connected;
     topConnect.disabled=$('connectGoogle').disabled;
     $('googleSaveActions').hidden=!connected;
-    $('googleTopStatus').textContent=connected?say('Prisijungta.','Connected.'):($('googleStatus').textContent||say('Neprisijungta.','Not connected.'));
+    $('googleTopStatus').textContent=connected?say('Prisijungta.','Connected.'):calendarHint()?say('Paskyra prisiminta – prisijunkite iš naujo.','Account remembered – reconnect.') : ($('googleStatus').textContent||say('Neprisijungta.','Not connected.'));
     $('googleStepStatus').textContent=$('googleStatus').textContent;
   }
   topConnect.onclick=()=>$('connectGoogle').click();
@@ -2236,6 +2232,8 @@ document
   observer.observe($('connectGoogle'),{attributes:true,attributeFilter:['disabled','hidden']});
   observer.observe($('googleStatus'),{childList:true,subtree:true,characterData:true});
   observer.observe(document.documentElement,{attributes:true,attributeFilter:['lang']});
+  const expire=()=>{if(!$('googleFields').hidden&&!GoogleCalendar.isAuthorized()){$('googleFields').hidden=true;$('connectGoogle').hidden=false;$('disconnectGoogle').hidden=true;$('googleStatus').textContent=say('Google leidimas baigėsi. Prisijunkite iš naujo.','Google authorization expired. Reconnect.');}reflect();};
+  document.addEventListener('visibilitychange',()=>{if(document.visibilityState==='visible')expire();});setInterval(expire,30000);
   reflect();
 })();
 

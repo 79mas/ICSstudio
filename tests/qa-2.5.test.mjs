@@ -1,0 +1,8 @@
+import {test} from 'node:test';
+import assert from 'node:assert/strict';
+import Engine from '../engine.js';
+import {verifyUrlTimes} from '../ai-core.mjs';
+const base={title:'Test',startDate:'2026-12-15',endDate:'2026-12-15',startTime:'18:00',endTime:'19:30',zone:'Europe/Vilnius',startFold:'early',endFold:'early',gap:'skip',durationMode:'elapsed',advanced:true,frequency:'WEEKLY',interval:1,repeatEnd:'period',repeatLength:5,repeatUnit:'weeks',weekdays:['TU'],alarms:[]};
+test('period cases and finite cap',()=>{assert.equal(Engine.dates(base).dates.length,5);assert.equal(Engine.dates({...base,frequency:'MONTHLY',repeatLength:4,repeatUnit:'years'}).dates.length,48);assert.equal(Engine.dates({...base,frequency:'YEARLY',repeatLength:5,repeatUnit:'years'}).dates.length,5);assert.throws(()=>Engine.dates({...base,frequency:'DAILY',repeatLength:4,repeatUnit:'years'}),/limit/);});
+test('concert regression quote and UTC',()=>{const wrong=verifyUrlTimes({fields:{startDate:base.startDate,startTime:'08:00',endTime:'09:30'},warnings:[]},'An 2026-12-15 • 18:00 - 19:30');assert.equal(wrong.fields.startTime,undefined);const good=verifyUrlTimes({fields:{startDate:base.startDate,startTime:'18:00',endTime:'19:30'},warnings:[]},'An 2026-12-15 • 18:00 - 19:30');assert.equal(good.fields.startTime,'18:00');assert.equal(Engine.stamp(Engine.resolve('2026-12-15T18:00','Europe/Vilnius','early').ms),'20261215T160000Z');});
+test('Google color',()=>{const result=Engine.expand(base);assert.equal(Engine.googleBody({...base,eventColor:'11'},result.occ).colorId,'11');assert.equal(Engine.googleBody({...base,eventColor:''},result.occ).colorId,null);});

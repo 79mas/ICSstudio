@@ -58,7 +58,7 @@
   $('mobileAnalyze').disabled=provider==='none'?$('parseText').disabled:!!$('ai-run')?.disabled;
   const reminders=$('reminders').children.length;
   const details=value('title')||tr('Pavadinimas, vieta, aprašymas','Title, location, description');
-  const time=value('startDate')?value('startDate')+($('allDay').checked?' · '+tr('Visą dieną','All day'):' · '+value('startTime')):'—';
+  const time=value('startDate')?(window.ICS_FORMAT_DATE?.(value('startDate'))||value('startDate'))+($('allDay').checked?' · '+tr('Visą dieną','All day'):' · '+(window.ICS_FORMAT_TIME?.(value('startTime'))||value('startTime'))):'—';
   const attendees=value('attendees').split(/[\s,;]+/).filter(Boolean).length;
   const calendar=googleConnected?($('calendar').selectedOptions[0]?.textContent||'Google Calendar'):tr('Be Google kalendoriaus','No Google calendar');
   const summary=[details,time,reminders?tr('Priminimų: ','Reminders: ')+reminders:tr('Be priminimo','No reminders'),calendar+' · '+tr('Dalyviai: ','Attendees: ')+attendees,$('advanced').checked?tr('Įjungtos','Enabled'):tr('Pasikartojimas, privatumas','Recurrence, privacy')];
