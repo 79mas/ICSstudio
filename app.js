@@ -1766,7 +1766,7 @@ async function googleConnect(contacts = false) {
 
   try {
     const previousCalendar=$('calendar').value,previousAccount=GoogleCalendar.account?.sub;
-    const who = await GoogleCalendar.authorize(contacts, $('rememberCalendar').checked ? calendarHint() : '');
+    const who = await GoogleCalendar.authorize(contacts, (contacts?GoogleCalendar.account?.sub:'')||($('rememberCalendar').checked?calendarHint():''));
     if($('rememberCalendar').checked)try{localStorage.setItem('ics-google-hint',who.sub);}catch{}
     calendarList = await GoogleCalendar.calendars();
 
@@ -1830,6 +1830,7 @@ $('disconnectGoogle').onclick = async () => {
     $('contactsResult').replaceChildren();
     $('calendar').replaceChildren();
 
+    $('contactsStatus').textContent='';
     $('googleStatus').textContent = say(
       'Atjungta.',
       'Disconnected.'
