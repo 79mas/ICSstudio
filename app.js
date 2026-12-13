@@ -692,6 +692,8 @@ function sync(id) {
       );
 
       updateEnd();
+    } else if (id === 'durationUnit') {
+      $('durationMode').value=$('durationUnit').value==='1440'&&$('settingsDurationMode').value==='calendar'?'calendar':'elapsed';updateEnd();
     } else if (id === 'zone') {
       if (
         $('zoneMode').value === 'instant' &&
@@ -761,8 +763,7 @@ function visibility() {
   $('zoneField').hidden = false;
   $('zoneMode').disabled = all;
 
-  $('durationUnit').disabled =
-    all || $('durationMode').value === 'calendar';
+  $('durationUnit').disabled = all;
 
   $('durationMode').disabled = all;
 

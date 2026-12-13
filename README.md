@@ -60,3 +60,5 @@ Gemini URL context with confirmed retrieval; Google account hint (not persistent
 
 ## 2.5
 Separate desktop connection/settings view, date/time format preferences, repeat by duration/count/date, Google color, contact permission guidance, URL quote corroboration, clear event and back to top. Period ends before the calendar anniversary (inclusive last day); max 5 years/1000 events. URL quotations are model-reported, not independently verified. Live API and phone QA pending.
+
+Verification: fixture-based recurrence, quote/time, UTC, color and mock Google contact checks; prior engine scenarios re-executed with a lightweight JS assertion harness, not a full Node/real-browser run. App remains experimental pending live account/device tests.
