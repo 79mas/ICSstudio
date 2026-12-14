@@ -1,3 +1,4 @@
+import './extract.js?v=2.6';
 export const MAX_SOURCE=30000;
 const limits={"title":500,"description":20000,"location":1000,"url":2000,"startDate":10,"endDate":10,"startTime":5,"endTime":5,"zone":100,"organizer":254};
 const keys=["title","description","location","url","startDate","endDate","startTime","endTime","zone","organizer","allDay","durationMinutes"];
@@ -75,16 +76,29 @@ export function completionDiagnostic(provider,data){
  return "incomplete";
 }
 
-export function urlRequest(model,key,url,lang){const parsed=new URL(url);if(parsed.protocol!=='https:'||parsed.username||parsed.password||parsed.port||!parsed.hostname.includes('.')||/^(localhost|127\.|10\.|192\.168\.|169\.254\.|172\.(1[6-9]|2\d|3[01])\.)/i.test(parsed.hostname))throw Error('invalid_url');const r=requestData('gemini',model,key,'',lang);delete r.body.generationConfig.responseMimeType;const quoteSchema={...schema,required:[...schema.required,'sourceDateTimeQuote'],properties:{...schema.properties,sourceDateTimeQuote:{type:'string'}}};r.body.systemInstruction.parts[0].text=prompt(lang).replace(JSON.stringify(schema),JSON.stringify(quoteSchema));r.body.tools=[{url_context:{}}];r.body.contents=[{role:'user',parts:[{text:'Retrieve this exact public URL using URL context: '+parsed.href+'\nExtract only one event from the retrieved page. Return JSON only, no markdown. If multiple events, report ambiguity. Do not invent details. Use the supplied URL as event URL only if it is the event page. IMPORTANT: copy visible date and time verbatim into top-level sourceDateTimeQuote (max 500 characters), including original date and clock range. Preserve the printed local wall-clock hours exactly, never convert to UTC or another zone. If no visible quotation, return empty quote and null temporal fields. Include top-level sourceDateTimeQuote alongside fields and warnings, overriding schema restriction for this one property.'}]}];return r;}
+export function urlRequest(model,key,url,lang){const parsed=new URL(url);if(parsed.protocol!=='https:'||parsed.username||parsed.password||parsed.port||!parsed.hostname.includes('.')||/^(localhost|127\.|10\.|192\.168\.|169\.254\.|172\.(1[6-9]|2\d|3[01])\.)/i.test(parsed.hostname))throw Error('invalid_url');const r=requestData('gemini',model,key,'',lang);delete r.body.generationConfig.responseMimeType;const quoteSchema={...schema,required:[...schema.required,'sourceDateTimeQuote'],properties:{...schema.properties,sourceDateTimeQuote:{type:'string'}}};r.body.systemInstruction.parts[0].text=prompt(lang).replace(JSON.stringify(schema),JSON.stringify(quoteSchema));r.body.tools=[{url_context:{}}];r.body.contents=[{role:'user',parts:[{text:'Retrieve this exact public URL using URL context: '+parsed.href+'\nExtract only one event from the retrieved page. Return JSON only, no markdown. If multiple events, report ambiguity. Do not invent details. Use the supplied URL as event URL only if it is the event page. Read the human-visible event date and clock range first; compare schema.org Event startDate/endDate and their offsets, but preserve visible local wall time. If these conflict, report the conflict. Do not copy times from other events, publication dates or UTC timestamps. IMPORTANT: copy visible date and time verbatim into top-level sourceDateTimeQuote (max 500 characters), including original date and clock range. Preserve the printed local wall-clock hours exactly, never convert to UTC or another zone. If no visible quotation, return empty quote and null temporal fields. Include top-level sourceDateTimeQuote alongside fields and warnings, overriding schema restriction for this one property.'}]}];return r;}
+
 export function verifyUrlTimes(data,quote){
- const clockText=quote.replace(/\b(?:20\d{2}[-/.]\d{1,2}[-/.]\d{1,2}|\d{1,2}[./]\d{1,2}[./]20\d{2})\b/g,' ');const times=[...clockText.matchAll(/(?:^|[^\d])([01]?\d|2[0-3])[:.]([0-5]\d)(?!\d)/g)].map(m=>m[1].padStart(2,'0')+':'+m[2]);
- const dates=[...quote.matchAll(/\b(20\d{2})[-/.](\d{1,2})[-/.](\d{1,2})\b/g)].map(m=>m[1]+'-'+m[2].padStart(2,'0')+'-'+m[3].padStart(2,'0'));
- const f=data.fields,w=data.warnings;let missing=false;
- for(const m of quote.matchAll(/\b(\d{1,2})[./](\d{1,2})[./](20\d{2})\b/g))dates.push(m[3]+'-'+m[2].padStart(2,'0')+'-'+m[1].padStart(2,'0'));
- if(f.durationMinutes&&times.length>=2){const mins=t=>Number(t.slice(0,2))*60+Number(t.slice(3));if(f.endDate===f.startDate&&mins(times[1])-mins(times[0])!==f.durationMinutes){delete f.durationMinutes;missing=true;}}
- for(const k of ['startDate','endDate'])if(f[k]&&!dates.includes(f[k])){delete f[k];missing=true;}
- for(const [k,i] of [['startTime',0],['endTime',1]])if(f[k]&&f[k]!==times[i]){delete f[k];missing=true;}
- if(missing||!f.startDate||(!f.startTime&&f.allDay!==true)){for(const k of ['durationMinutes','startTime','endTime','startDate','endDate','allDay','zone'])delete f[k];w.push('URL source date/time not corroborated; enter manually / Nuorodos data arba laikas nepagrįsti šaltinio ištrauka; įveskite rankiniu būdu.');}
+ const evidence=globalThis.Extractor.sourceTemporal(quote),f=data.fields,w=data.warnings;
+ const proposed={...evidence};let mismatch=false;
+ for(const k of ['startDate','endDate','startTime','endTime'])if(f[k]&&f[k]!==proposed[k])mismatch=true;
+ for(const k of ['startDate','endDate','startTime','endTime','durationMinutes','allDay','zone'])delete f[k];
+ Object.assign(f,proposed);
+ if(mismatch)w.push('source_time_conflict');
+ if(!f.startDate||!f.startTime||!f.endTime)w.push('source_time_missing');
+ data.sourceQuote=quote;data.timeVerified=false;return data;
+}
+export function independentUrlTimes(data,html){
+ const parsed=globalThis.Extractor.htmlText(html),events=globalThis.Extractor.structured(parsed.json),visible=globalThis.Extractor.sourceTemporal(parsed.text);
+ let temporal=null;
+ if(events.length>1)return data;
+ if(visible.startDate&&visible.startTime&&visible.endTime)temporal=visible;
+ else if(events.length===1){const f=events[0].fields;if(f.startDate&&f.startTime&&f.endDate&&f.endTime)temporal={startDate:f.startDate,startTime:f.startTime,endDate:f.endDate,endTime:f.endTime};}
+ if(!temporal)return data;
+ const conflict=events.length===1&&visible.startDate&&visible.startTime&&visible.endTime&&['startDate','startTime','endTime'].some(k=>events[0].fields[k]&&events[0].fields[k]!==visible[k]);
+ const old=data.fields;for(const k of ['startDate','endDate','startTime','endTime','durationMinutes','allDay','zone'])delete old[k];
+ Object.assign(old,temporal);data.timeVerified=!conflict;data.warnings=data.warnings.filter(w=>!['source_time_missing','source_time_conflict'].includes(w));
+ if(conflict)data.warnings.push('source_time_conflict');
  return data;
 }
-export function urlResult(payload,url){const rows=payload.candidates?.[0]?.urlContextMetadata?.urlMetadata||[];if(!rows.some(x=>x.urlRetrievalStatus==='URL_RETRIEVAL_STATUS_SUCCESS'&&x.retrievedUrl===url))throw Error('url_unread');let raw=output('gemini',payload);if(typeof raw==='string')raw=raw.trim().replace(/^\x60\x60\x60(?:json)?\s*/i,'').replace(/\s*\x60\x60\x60$/,'');const parsed=JSON.parse(raw);const quote=typeof parsed.sourceDateTimeQuote==='string'?parsed.sourceDateTimeQuote.slice(0,500):'';const result=verifyUrlTimes(validate(parsed,url),quote);if(!result.fields.url){result.fields.url=url;result.warnings.push('Source page URL / Šaltinio puslapio nuoroda.');}result.warnings.unshift('AI-reported source quotation (verify against page) / AI pateikta šaltinio ištrauka (sutikrinkite su puslapiu): '+(quote||'—'));return result;}
+export function urlResult(payload,url){const rows=payload.candidates?.[0]?.urlContextMetadata?.urlMetadata||[];if(!rows.some(x=>x.urlRetrievalStatus==='URL_RETRIEVAL_STATUS_SUCCESS'&&x.retrievedUrl===url))throw Error('url_unread');let raw=output('gemini',payload);if(typeof raw==='string')raw=raw.trim().replace(/^\x60\x60\x60(?:json)?\s*/i,'').replace(/\s*\x60\x60\x60$/,'');const parsed=JSON.parse(raw);const quote=typeof parsed.sourceDateTimeQuote==='string'?parsed.sourceDateTimeQuote.slice(0,500):'';const result=verifyUrlTimes(validate(parsed,url),quote);if(!result.fields.url){result.fields.url=url;result.warnings.push('source_page_url');}return result;}
