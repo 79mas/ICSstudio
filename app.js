@@ -865,11 +865,9 @@ function preview() {
   $('noReminders').hidden =
     $('reminders').children.length > 0;
 
-  $('previewReminder').textContent =
-    $('reminders').children.length
-      ? say('Priminimų: ', 'Reminders: ') +
-        $('reminders').children.length
-      : t('none');
+  $('previewReminder').textContent=alarmData().map(alarmLabel).join('; ')||t('none');
+  $('alarmDraftClock').hidden=$('alarmDraftMode').value!=='calendar'||!$('allDay').checked;$('alarmDraftClock').disabled=$('alarmDraftClock').hidden;$('alarmDraftUnit').disabled=$('alarmDraftMode').value==='calendar';
+  for(const row of $('reminders').children){const summary=row.querySelector('.alarm-summary');if(summary)summary.textContent='✓ '+alarmLabel({value:row.querySelector('.alarm-value').value,unit:row.querySelector('.alarm-unit').value,mode:row.querySelector('.alarm-mode').value,time:row.querySelector('.alarm-clock').value});}
 
   $('identityStatus').textContent =
     say('Įvykio ID: ', 'Event ID: ') +
@@ -881,6 +879,7 @@ function preview() {
   window.ICS_QA_REFRESH?.();
 }
 
+function alarmLabel(d){const unit=d.mode==='calendar'?say('kalendorinių d.','calendar days'):d.unit==='1440'?say('d.','days'):d.unit==='60'?say('val.','h'):say('min.','min.');return Number(d.value)===0&&d.mode==='elapsed'?say('Prasidėjus','At start'):say('Prieš ','Before ')+d.value+' '+unit+(d.mode==='calendar'&&$('allDay').checked?' · '+(window.ICS_FORMAT_TIME?.(d.time)||d.time):'');}
 function addAlarm(
   data = {
     value: 15,
@@ -970,8 +969,8 @@ function addAlarm(
     preview();
   };
 
-  row.append(input, unit, mode, clock, remove);
-  $('reminders').append(row);
+  const summary=document.createElement('p');summary.className='alarm-summary';summary.textContent='✓ '+alarmLabel(data);const edit=document.createElement('button');edit.type='button';edit.className='subbutton alarm-edit';edit.textContent=say('Redaguoti','Edit');edit.onclick=()=>{const open=row.classList.toggle('editing');edit.textContent=open?say('Baigti redaguoti','Done editing'):say('Redaguoti','Edit');};row.append(summary,edit,remove,input,unit,mode,clock);
+  $('reminders').append(row);window.ICS_ATTACH_CLOCK?.(clock);
 
   visibility();
   preview();
@@ -1135,7 +1134,7 @@ $('event-form').addEventListener('input', event => {
     event.target.id === 'reviewed' ||
     event.target.closest('#aiAnalysisMount') ||
     event.target.id === 'contactQuery' || event.target.classList.contains('format-proxy') ||
-    event.target.id.startsWith('source')
+    event.target.id.startsWith('alarmDraft') || event.target.id.startsWith('source')
   ) {
     return;
   }
@@ -1158,7 +1157,7 @@ $('event-form').addEventListener('change', event => {
     event.target.id === 'reviewed' ||
     event.target.closest('#aiAnalysisMount') ||
     event.target.id === 'contactQuery' || event.target.classList.contains('format-proxy') ||
-    event.target.id.startsWith('source') ||
+    event.target.id.startsWith('alarmDraft') || event.target.id.startsWith('source') ||
     event.target.id === 'candidate'
   ) {
     return;
@@ -1174,10 +1173,8 @@ document.querySelectorAll('[data-lang]').forEach(button => {
   button.onclick = () => language(button.dataset.lang);
 });
 
-$('addReminder').onclick = () => {
-  addAlarm();
-  invalidate();
-};
+$('addReminder').onclick=()=>{const value=Number($('alarmDraftAmount').value),mode=$('alarmDraftMode').value,unit=mode==='calendar'?'1440':$('alarmDraftUnit').value,time=$('alarmDraftClock').value;if(!$('alarmDraftAmount').value.trim()||!Number.isFinite(value)||value<0||value*Number(unit)>40320||(mode==='calendar'&&!Number.isInteger(value))||!time){$('alarmAddedStatus').textContent=say('Patikrinkite priminimo reikšmę (iki 28 dienų).','Check reminder value (up to 28 days).');return;}addAlarm({value,mode,unit,time});invalidate();$('alarmAddedStatus').textContent=say('Priminimas pridėtas: ','Reminder added: ')+alarmLabel({value,mode,unit,time});};
+$('alarmDraftMode').onchange=()=>{if($('alarmDraftMode').value==='calendar')$('alarmDraftUnit').value='1440';preview();};
 
 $('audit').onclick = () => {
   try {
@@ -1329,7 +1326,7 @@ $('openProject').onchange = async () => {
     data.alarms.forEach(addAlarm);
 
     timeError = '';
-
+    window.ICS_RESET_AI?.();window.ICS_RESET_SOURCE?.();$('importResult').hidden=true;$('alarmAddedStatus').textContent='';
     invalidate();
     visibility();
     preview();
@@ -1353,7 +1350,7 @@ $('newEvent').onclick = () => {
     return;
   }
 
-  $('event-form').reset();
+  $('event-form').reset();window.ICS_RESET_SOURCE?.();$('alarmAddedStatus').textContent='';
   window.ICS_RESET_AI?.();$('importStatus').textContent='';$('contactsResult').replaceChildren();$('contactsStatus').textContent='';
   window.ICS_APPLY_DEFAULTS?.(true);
 
@@ -1433,8 +1430,8 @@ function analyze(source) {
   $('sourceText').value = source.text;
 
   $('importStatus').textContent = say(
-    'Analizė baigta. Patikrinkite laukus ir pasirinkite, kuriuos perkelti.',
-    'Analysis finished. Check the fields and choose which to apply.'
+    'Vietinė analizė be AI baigta. Patikrinkite ir pasirinkite laukus.',
+    'Local analysis without AI finished. Check and select fields.'
   );
 
   showCandidate();
@@ -1584,21 +1581,15 @@ $('parseText').onclick = () => importing(
   $('parseText'),
   async () => ({
     text: $('sourceText').value,
-    json: []
+    json: $('sourceType').value==='file'?(sourceDocument?.json||[]):[]
   })
 );
 
-$('sourceFile').onchange = () => {
-  const file = $('sourceFile').files[0];
-
-  if (file) {
-    importing(
-      $('sourceFile'),
-      () => SourceFiles.read(file)
-    );
-  }
-};
-
+// Selecting a file reads it only. One analysis action explicitly chooses the method.
+let sourceDocument=null,sourceReadRun=0;
+window.ICS_GET_SOURCE_DOCUMENT=()=>sourceDocument;
+window.ICS_RESET_SOURCE=()=>{sourceReadRun++;sourceDocument=null;$('sourceFileStatus').textContent='';$('sourceFile').disabled=false;window.ICS_SOURCE_REFRESH?.();};
+$('sourceFile').onchange=async()=>{const file=$('sourceFile').files[0],run=++sourceReadRun;sourceDocument=null;window.ICS_RESET_AI?.();$('importResult').hidden=true;if(!file){$('sourceFileStatus').textContent='';window.ICS_SOURCE_REFRESH?.();return;}$('sourceFileStatus').textContent=say('Skaitomas dokumentas…','Reading document…');window.ICS_SOURCE_REFRESH?.();try{const data=await SourceFiles.read(file);if(run!==sourceReadRun)return;sourceDocument=data;$('sourceText').value=data.text;$('sourceFileStatus').textContent=say('Dokumentas nuskaitytas. Pasirinkite analizės metodą.','Document read. Choose an analysis method.');}catch(err){if(run===sourceReadRun)error(err,'sourceFileStatus');}finally{if(run===sourceReadRun)window.ICS_SOURCE_REFRESH?.();}};
 $('parseUrl').onclick = () => importing(
   $('parseUrl'),
   async () => {
@@ -1670,6 +1661,7 @@ $('applyImport').onclick = () => {
   }
 
   try {
+    if(!fields.startDate||(!fields.startTime&&fields.allDay!==true)||(!fields.endTime&&!fields.durationMinutes&&fields.allDay!==true)){if(!confirm(say('Šaltinyje trūksta datos, laiko arba trukmės. Prieš išsaugodami būtinai patikslinkite formoje. Tęsti?','Source date, time or duration is missing. Correct it in the form before saving. Continue?')))return;}
     for (const [key, value] of Object.entries(fields)) {
       if (
         [
@@ -1815,8 +1807,8 @@ async function googleConnect(contacts = false) {
   }
 }
 
-$('connectGoogle').onclick = () => googleConnect();
-$('connectContacts').onclick = async () => {await googleConnect(true);$('contactsStatus').textContent=GoogleCalendar.hasContacts()?say('Kontaktų paieška įjungta.','Contact search enabled.'):($('googleStatus').textContent||say('Leidimas nesuteiktas.','Permission not granted.'));};
+$('connectGoogle').onclick = () => window.ICS_MOBILE_OPEN_SETTINGS?.();
+$('connectContacts').onclick = async () => {await googleConnect(true);$('contactsSettingsStatus').textContent=GoogleCalendar.hasContacts()?say('Kontaktų paieška įjungta.','Contact search enabled.'):($('googleStatus').textContent||say('Leidimas nesuteiktas.','Permission not granted.'));};
 
 $('disconnectGoogle').onclick = async () => {
   try {
@@ -1852,7 +1844,7 @@ $('searchContacts').onclick = async () => {
 
   try {
     $('contactsStatus').textContent=say('Ieškoma…','Searching…');
-    if(!GoogleCalendar.hasContacts()){await googleConnect(true);if(!GoogleCalendar.hasContacts())throw Error('contactsPermission');}
+    if(!GoogleCalendar.hasContacts()){$('contactsStatus').textContent=say('Kontaktų paieškai reikia Google leidimo nustatymuose.','Enable Google contact permission in settings.');window.ICS_MOBILE_OPEN_SETTINGS?.();return;}
     const rows = await GoogleCalendar.contacts(query);
     $('contactsStatus').textContent=rows.length?say('Pasirinkite kontaktą, kurį norite pridėti.','Select a contact to add.'):say('Kontaktų nerasta. Galite įvesti el. paštą tiesiogiai.','No contacts found. Enter an email directly.');
 
@@ -2221,13 +2213,15 @@ document
   function reflect(){
     const connected=!$('googleFields').hidden&&GoogleCalendar.isAuthorized();
     topConnect.hidden=connected;
+    $('mobileGoGoogle').hidden=connected;$('contactsAuthHint').hidden=GoogleCalendar.hasContacts();
+    $('contactsSettingsStatus').textContent=GoogleCalendar.hasContacts()?say('Kontaktų leidimas suteiktas.','Contact permission granted.'):say('Kontaktų leidimas nesuteiktas.','Contact permission not granted.');
     topDisconnect.hidden=!connected;
     topConnect.disabled=$('connectGoogle').disabled;
     $('googleSaveActions').hidden=!connected;
     $('googleTopStatus').textContent=connected?say('Prisijungta.','Connected.'):calendarHint()?say('Paskyra prisiminta – prisijunkite iš naujo.','Account remembered – reconnect.') : ($('googleStatus').textContent||say('Neprisijungta.','Not connected.'));
-    $('googleStepStatus').textContent=$('googleStatus').textContent;
+    $('googleStepStatus').textContent=connected?say('Pasirinkite kalendorių.','Choose a calendar.'):say('Google neprijungtas.','Google not connected.');
   }
-  topConnect.onclick=()=>$('connectGoogle').click();
+  topConnect.onclick=()=>googleConnect(false);
   topDisconnect.onclick=()=>$('disconnectGoogle').click();
   const observer=new MutationObserver(reflect);
   observer.observe($('googleFields'),{attributes:true,attributeFilter:['hidden']});

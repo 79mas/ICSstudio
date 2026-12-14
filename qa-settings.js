@@ -12,19 +12,23 @@
  function timeDisplay(v){if(!v||$('timeFormat').value==='24')return v;const [h,m]=v.split(':');return (Number(h)%12||12)+':'+m+' '+(Number(h)<12?'AM':'PM');}
  function timeParse(v){v=v.trim();if($('timeFormat').value==='24'){const x=v.match(/^([01]?\d|2[0-3]):([0-5]\d)$/);return x?x[1].padStart(2,'0')+':'+x[2]:'';}const x=v.match(/^(0?[1-9]|1[0-2]):([0-5]\d)\s*(AM|PM)$/i);return x?String(Number(x[1])%12+(x[3].toUpperCase()==='PM'?12:0)).padStart(2,'0')+':'+x[2]:'';}
  for(const radio of document.querySelectorAll('[name=repeatEndChoice]'))radio.addEventListener('change',()=>{if(radio.checked){$('repeatEnd').value=radio.value;$('repeatEnd').dispatchEvent(new Event('change',{bubbles:true}));}});
- const proxies=[];
- for(const id of ['startDate','endDate','until','startTime','endTime']){
-  const native=$(id),isDate=id.endsWith('Date')||id==='until',input=document.createElement('input');input.type='text';input.className='format-proxy';input.id=id+'Display';input.autocomplete='off';input.inputMode='text';input.setAttribute('aria-label',native.getAttribute('aria-label')||id);native.tabIndex=-1;native.setAttribute('aria-hidden','true');native.after(input);native.classList.add('format-native');const wrap=document.createElement('span');wrap.className='format-wrap';input.before(wrap);wrap.append(input);const picker=document.createElement('button');picker.type='button';picker.className='subbutton format-picker';picker.textContent=isDate?'▦':'◷';picker.setAttribute('aria-label',isDate?'Calendar / Kalendorius':'Clock / Laikrodis');picker.onclick=()=>{try{native.showPicker();}catch{input.focus();}};wrap.append(picker);
+ const proxies=[];let activeClock=null;
+ function openClock(native){activeClock=native;const [h,m]=(native.value||'09:00').split(':').map(Number),is24=$('timeFormat').value==='24';$('clockHour').replaceChildren(...Array.from({length:is24?24:12},(_,i)=>new Option(String(is24?i:i+1).padStart(2,'0'),String(is24?i:i+1))));$('clockMinute').replaceChildren(...Array.from({length:60},(_,i)=>new Option(String(i).padStart(2,'0'),String(i))));$('clockHour').value=String(is24?h:h%12||12);$('clockMinute').value=String(m);$('clockMeridiem').hidden=is24;$('clockMeridiem').value=h>=12?'PM':'AM';$('clockDialog').showModal();}
+ $('clockCancel').onclick=()=>$('clockDialog').close();$('clockApply').onclick=()=>{if(!activeClock)return;const h=Number($('clockHour').value),m=Number($('clockMinute').value);activeClock.value=String($('timeFormat').value==='24'?h:h%12+($('clockMeridiem').value==='PM'?12:0)).padStart(2,'0')+':'+String(m).padStart(2,'0');activeClock.dispatchEvent(new Event('change',{bubbles:true}));$('clockDialog').close();refresh(true);};
+ function attachProxy(native,isDate=false){if(!native||native.dataset.formatAttached)return;native.dataset.formatAttached='1';const id=native.id||'alarm-clock-'+proxies.length;input=document.createElement('input');input.type='text';input.className='format-proxy';input.id=id+'Display';input.autocomplete='off';input.inputMode='text';input.setAttribute('aria-label',native.getAttribute('aria-label')||id);native.tabIndex=-1;native.setAttribute('aria-hidden','true');native.after(input);native.classList.add('format-native');const wrap=document.createElement('span');wrap.className='format-wrap';input.before(wrap);wrap.append(input);const picker=document.createElement('button');picker.type='button';picker.className='subbutton format-picker';picker.textContent=isDate?'▦':'◷';picker.setAttribute('aria-label',isDate?'Calendar / Kalendorius':'Clock / Laikrodis');picker.onclick=()=>{if(!isDate){openClock(native);return;}try{native.showPicker();}catch{input.focus();}};wrap.append(picker);
   const lbl=document.querySelector('label[for="'+id+'"]');if(lbl)lbl.htmlFor=input.id;
   const parse=()=>isDate?dateParse(input.value):timeParse(input.value);
   const commit=()=>{if(input.disabled)return;const value=parse();input.setCustomValidity(value?'':tr('Neteisingas formatas.','Invalid format.'));if(value&&value!==native.value){native.value=value;native.dispatchEvent(new Event('change',{bubbles:true}));}};
-  input.addEventListener('input',()=>{input.setCustomValidity(parse()?'':tr('Neteisingas formatas.','Invalid format.'));invalidate();});
+  input.addEventListener('input',()=>{input.setCustomValidity(parse()?'':tr('Neteisingas formatas.','Invalid format.'));if(id!=='alarmDraftClock')invalidate();});
   input.addEventListener('change',commit);input.addEventListener('blur',()=>{commit();if(parse())input.value=isDate?dateDisplay(native.value):timeDisplay(native.value);});
   proxies.push({native,input,isDate,wrap,picker});
  }
+ for(const id of ['startDate','endDate','until','startTime','endTime','alarmDraftClock'])attachProxy($(id),id.endsWith('Date')||id==='until');
+ window.ICS_ATTACH_CLOCK=native=>attachProxy(native,false);
  window.ICS_FORMAT_DATE=dateDisplay;window.ICS_FORMAT_TIME=timeDisplay;
  let recurrenceKey='',recurrenceTimer;
  function refresh(force=false){
+  for(let i=proxies.length-1;i>=0;i--)if(!proxies[i].native.isConnected)proxies.splice(i,1);
   for(const {native,input,isDate,wrap,picker} of proxies){input.disabled=native.disabled;input.hidden=native.hidden;wrap.hidden=native.hidden;picker.disabled=native.disabled;input.required=native.required&&!native.disabled;input.placeholder=isDate?({ymd:'YYYY/MM/DD',dmy:'DD/MM/YYYY',mdy:'MM/DD/YYYY'}[$('dateFormat').value]):$('timeFormat').value==='24'?'HH:MM':'h:mm AM/PM';if(force||document.activeElement!==input&&!input.validationMessage){input.value=isDate?dateDisplay(native.value):timeDisplay(native.value);input.setCustomValidity('');}}
   $('previewWhen').textContent=dateDisplay($('startDate').value)+' · '+($('allDay').checked?tr('Visą dieną','All day'):timeDisplay($('startTime').value))+' — '+dateDisplay($('endDate').value)+($('allDay').checked?'':' · '+timeDisplay($('endTime').value));
   const f=$('frequency').value,n=Number($('interval').value),sing=n%10===1&&n%100!==11,pl=n%10>=2&&n%10<=9&&!(n%100>=11&&n%100<=19);
@@ -43,7 +47,7 @@
  function desktop(on){if(mq.matches)return;document.body.classList.toggle('desktop-settings',on);window.scrollTo(0,0);}
  window.ICS_DESKTOP_SETTINGS=desktop;
  function home(){if(mq.matches)window.ICS_MOBILE_HOME?.();else desktop(false);}
- $('desktopSettings').addEventListener('click',ev=>{ev.preventDefault();desktop(true);});for(const id of ['mobileGoogleStatus','mobileAIStatus'])$(id).addEventListener('click',()=>{if(!mq.matches)desktop(true);});
+ $('desktopSettings').addEventListener('click',ev=>{ev.preventDefault();desktop(true);});$('mobileGoGoogle').addEventListener('click',()=>{if(!mq.matches)desktop(true);});for(const id of ['mobileGoogleStatus','mobileAIStatus'])$(id).addEventListener('click',()=>{if(!mq.matches)desktop(true);});
  $('settingsBack').onclick=home;$('homeBrand').addEventListener('click',home);
  $('backTop').onclick=()=>window.scrollTo({top:0,behavior:'smooth'});
  // Keep settings separate on desktop, with one shared form and no reload.

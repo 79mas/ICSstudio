@@ -1,0 +1,18 @@
+/* 2.6 shared source workflow. File read is separate from analysis. */
+(()=>{
+ const $=id=>document.getElementById(id),tr=(a,b)=>document.documentElement.lang==='en'?b:a;
+ let previous='text',buffers={text:'',url:''},preferred=null,initialized=false;
+ function provider(){return $('ai-panel')?.dataset.mobileProvider||'none';}
+ function refresh(){const type=$('sourceType').value,p=provider(),method=$('sourceMethod');if(!initialized&&p!=='none'){method.value='ai';initialized=true;}method.options[0].disabled=type==='url';if(type==='url')method.value='ai';$('sourceTextBlock').hidden=type==='file';$('sourceFileBlock').hidden=type!=='file';$('sourceInputLabel').textContent=type==='url'?tr('Viešo renginio adresas','Public event URL'):tr('Tekstas','Text');$('sourceText').placeholder=type==='url'?'https://…':tr('Įklijuokite renginio informaciją…','Paste event information…');const names={gemini:'Gemini',openai:'OpenAI',claude:'Claude',router:'OpenRouter',browser:tr('Naršyklės AI','Browser AI'),local:'Ollama',none:tr('nepasirinktas','not selected')};$('mobileAnalysisMethod').textContent=method.value==='ai'?tr('AI metodas: ','AI method: ')+(type==='url'?'Gemini URL Context':names[p])+tr(' · eksperimentinė',' · experimental'):tr('Vietinė analizė · be AI','Local extraction · without AI');$('mobileAnalyze').disabled=!!$('parseText').disabled||!!$('ai-run')?.disabled||(type==='file'&&!window.ICS_GET_SOURCE_DOCUMENT?.());}
+ window.ICS_SOURCE_REFRESH=refresh;
+ $('sourceType').onchange=()=>{const next=$('sourceType').value;if(previous!=='file')buffers[previous]=$('sourceText').value;if(previous!=='url')preferred=$('sourceMethod').value;window.ICS_RESET_AI?.();$('importResult').hidden=true;$('importStatus').textContent='';$('sourceUrl').value='';$('sourceText').value=next==='file'?(window.ICS_GET_SOURCE_DOCUMENT?.()?.text||''):buffers[next]||'';previous=next;if(next!=='url'&&preferred)$('sourceMethod').value=preferred;refresh();};
+ $('sourceMethod').onchange=()=>{initialized=true;window.ICS_RESET_AI?.();$('importResult').hidden=true;$('importStatus').textContent='';refresh();};
+ $('sourceText').addEventListener('input',()=>{$('importResult').hidden=true;$('importStatus').textContent='';$('sourceUrl').value='';});
+ window.ICS_ANALYZE_SOURCE=()=>{const type=$('sourceType').value;window.ICS_RESET_AI?.();$('importResult').hidden=true;$('importStatus').textContent='';if(type==='file'){const d=window.ICS_GET_SOURCE_DOCUMENT?.();if(!d)return;$('sourceText').value=d.text;}if(type==='url'){$('sourceUrl').value=$('sourceText').value.trim();$('geminiReadUrl').click();}else if($('sourceMethod').value==='ai'){$('ai-run')?.click();}else{$('parseText').click();}};
+ const reset=window.ICS_RESET_SOURCE;window.ICS_RESET_SOURCE=()=>{reset?.();previous='text';buffers={text:'',url:''};$('sourceType').value='text';$('sourceText').value='';$('sourceUrl').value='';$('sourceFile').value='';$('sourceMethod').value=provider()==='none'?'local':'ai';refresh();};
+ new MutationObserver(refresh).observe(document.documentElement,{attributes:true,attributeFilter:['lang']});
+ const watch=()=>{const p=$('ai-panel');if(!p)return;new MutationObserver(refresh).observe(p,{attributes:true,attributeFilter:['data-mobile-provider','data-mobile-ready']});const r=$('ai-run');if(r)new MutationObserver(refresh).observe(r,{attributes:true,attributeFilter:['disabled']});refresh();};
+ if($('ai-panel'))watch();else{const obs=new MutationObserver(()=>{if($('ai-panel')){obs.disconnect();watch();}});obs.observe($('aiSettingsMount'),{childList:true});}
+ new MutationObserver(refresh).observe($('parseText'),{attributes:true,attributeFilter:['disabled']});
+ refresh();
+})();

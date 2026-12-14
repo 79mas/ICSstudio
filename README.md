@@ -1,4 +1,4 @@
-# ICS Studio 2.5 — EXPERIMENTAL
+# ICS Studio 2.6
 
 LT / EN kalendoriaus įvykių generatorius: tamsi tema, oranžinis akcentas, GitHub Pages.
 
@@ -62,3 +62,6 @@ Gemini URL context with confirmed retrieval; Google account hint (not persistent
 Separate desktop connection/settings view, date/time format preferences, repeat by duration/count/date, Google color, contact permission guidance, URL quote corroboration, clear event and back to top. Period ends before the calendar anniversary (inclusive last day); max 5 years/1000 events. URL quotations are model-reported, not independently verified. Live API and phone QA pending.
 
 Verification: fixture-based recurrence, quote/time, UTC, color and mock Google contact checks; prior engine scenarios re-executed with a lightweight JS assertion harness, not a full Node/real-browser run. App remains experimental pending live account/device tests.
+
+## 2.6
+Only AI and link analysis are experimental. Shared source control, explicit local/AI analysis, file read separate from analysis, settings-only Google authorization, custom time picker and confirmed reminder list. LT/EN complete date and explicit time range recognition. URL metadata is not proof: where an independently readable page provides one clear date and range, compare it; otherwise show a source quotation, unselected time proposals and manual correction. Review before export. Live provider and real-device QA still required.
