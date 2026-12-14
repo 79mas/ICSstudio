@@ -14,7 +14,7 @@ Visa diegimo instrukcija: **DIEGIMAS.md**. Pakeitimai ir ribos: **ATNAUJINIMAS.m
 - Keli priminimai pagrindinėje formoje. Minutės, valandos, faktinės ir kalendorinės dienos.
 - Vasaros / žiemos laikas, neegzistuojančios ir pasikartojančios valandos, mėnesių ir keliamųjų metų taisyklės.
 - Baigtinės serijos iki 5 metų ir 1000 įvykių, konkrečių datų išimtys, patikros lentelė.
-- Eksperimentinis LT / EN informacijos ištraukimas be AI: tekstas, TXT, MD, CSV, HTML, JSON, DOCX, tekstinis PDF, viešos leistų domenų nuorodos.
+- LT / EN informacijos ištraukimas be AI: tekstas, TXT, MD, CSV, HTML, JSON, DOCX, tekstinis PDF, viešos leistų domenų nuorodos.
 - Privaloma duomenų patikra prieš eksportą ir priminimas patikrinti rezultatą kalendoriuje.
 - Google Calendar: nuosavi kalendoriai, persidengimų patikra, sukūrimas / atnaujinimas, kvietimai tik po patvirtinimo.
 - Google People: vardų ir el. paštų paieška kontaktuose, pasirinkimas į dalyvių sąrašą.
@@ -61,7 +61,7 @@ Gemini URL context with confirmed retrieval; Google account hint (not persistent
 ## 2.5
 Separate desktop connection/settings view, date/time format preferences, repeat by duration/count/date, Google color, contact permission guidance, URL quote corroboration, clear event and back to top. Period ends before the calendar anniversary (inclusive last day); max 5 years/1000 events. URL quotations are model-reported, not independently verified. Live API and phone QA pending.
 
-Verification: fixture-based recurrence, quote/time, UTC, color and mock Google contact checks; prior engine scenarios re-executed with a lightweight JS assertion harness, not a full Node/real-browser run. App remains experimental pending live account/device tests.
+Verification: fixture-based recurrence, quote/time, UTC, color and mock Google contact checks; prior engine scenarios re-executed with a lightweight JS assertion harness, not a full Node/real-browser run. 2.5 had pending live account/device tests; since 2.6 only the AI and URL features carry experimental labels.
 
 ## 2.6
 Only AI and link analysis are experimental. Shared source control, explicit local/AI analysis, file read separate from analysis, settings-only Google authorization, custom time picker and confirmed reminder list. LT/EN complete date and explicit time range recognition. URL metadata is not proof: where an independently readable page provides one clear date and range, compare it; otherwise show a source quotation, unselected time proposals and manual correction. Review before export. Live provider and real-device QA still required.

@@ -1,4 +1,4 @@
-/* Experimental rule-based extraction. No AI or network calls in this module. */
+/* Rule-based extraction. No AI or network calls in this module. */
 (function(root){'use strict';
 const clean=s=>String(s||'').replace(/\r/g,'').replace(/[\t ]+/g,' ').trim();
 const months={sausio:1,vasario:2,kovo:3,balandžio:4,gegužės:5,birželio:6,liepos:7,rugpjūčio:8,rugsėjo:9,spalio:10,lapkričio:11,gruodžio:12,january:1,february:2,march:3,april:4,may:5,june:6,july:7,august:8,september:9,october:10,november:11,december:12};
