@@ -20,7 +20,7 @@ function sourceDates(source,year=null){
  return out;
 }
 function sourceClocks(source){
- const stripped=source.replace(/\b(?:20\d{2}[-/.]\d{1,2}[-/.]\d{1,2}|\d{1,2}[./]\d{1,2}[./]20\d{2})\b/g,m=>' '.repeat(m.length));
+ const stripped=source.replace(/\b(?:20\d{2}[-/.]\d{1,2}[-/.]\d{1,2}|\d{1,2}[./]\d{1,2}[./]20\d{2})\b/g,m=>' '.repeat(m.length)).replace(/(?:UTC|GMT)\s*[+-]\s*\d{1,2}:\d{2}|(?<=\d)[+-]\d{2}:\d{2}/gi,m=>' '.repeat(m.length));
  const clock='(?<![\\d./])([01]?\\d|2[0-3])[:.]([0-5]\\d)(?![\\d./])(?:\\s*(am|pm)\\b)?';
  const normalize=(h,m,mer)=>{h=+h;if(mer){if(h<1||h>12)return null;h=h%12+(mer.toLowerCase()==='pm'?12:0);}return p(h)+':'+m;};
  const ranges=[];for(const m of stripped.matchAll(new RegExp(clock+'\\s*(?:[-–—]|to|iki)\\s*'+clock,'gi'))){let a=normalize(m[1],m[2],m[3]||m[6]),b=normalize(m[4],m[5],m[6]||m[3]);if(a&&b&&b>a)ranges.push({startTime:a,endTime:b,source:m[0]});}
@@ -39,7 +39,7 @@ function extract(text,year=new Date().getFullYear()){
  const title=lines.find(l=>/^(pavadinimas|renginys|title|event)\s*:/i.test(l));if(title)put('title',title.replace(/^[^:]+:\s*/,''),title);else if(lines[0]){const first=lines.find(l=>! /^(?:BANDOMOJI PROGRAMA\b|TEST INVITATION\b|FICTIONAL EVENT\b|NE REALUS RENGINYS\b)/i.test(l))||lines[0];put('title',first.slice(0,160),first);warnings.push('titleInferred');}
  const relevant=lines.map(l=>l.replace(/(?:registracij[^\s]*\s+iki|registration\s+(?:deadline|until)|published|paskelbta|deadline)[^;\n]*/gi,''));
  const source=relevant.join('\n');
- for(const v of sourceDates(source,year)){candidates.push(v);if(v.assumed)warnings.push('yearAssumed');}
+ for(const v of sourceDates(source,year)){candidates.push(v);if(v.assumed)warnings.push('yearAssumed');}for(const m of source.matchAll(/\b(\d{1,2})[/.](\d{1,2})[/.](20\d{2})\b/g))if(+m[1]<=12&&+m[2]<=12)warnings.push('ambiguousDate');
  const unique=[...new Map(candidates.map(c=>[c.date,c])).values()];if(unique.length===1)put('startDate',unique[0].date,unique[0].source);else if(unique.length>1)warnings.push('multipleDates');else warnings.push('dateMissing');
  const clocks=sourceClocks(source),times=clocks.singles;
  if(clocks.ranges.length===1){const r=clocks.ranges[0];put('startTime',r.startTime,r.source);put('endTime',r.endTime,r.source);}

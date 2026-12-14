@@ -1173,7 +1173,7 @@ document.querySelectorAll('[data-lang]').forEach(button => {
   button.onclick = () => language(button.dataset.lang);
 });
 
-$('addReminder').onclick=()=>{const value=Number($('alarmDraftAmount').value),mode=$('alarmDraftMode').value,unit=mode==='calendar'?'1440':$('alarmDraftUnit').value,time=$('alarmDraftClock').value;if(!$('alarmDraftAmount').value.trim()||!Number.isFinite(value)||value<0||value*Number(unit)>40320||(mode==='calendar'&&!Number.isInteger(value))||!time){$('alarmAddedStatus').textContent=say('Patikrinkite priminimo reikšmę (iki 28 dienų).','Check reminder value (up to 28 days).');return;}addAlarm({value,mode,unit,time});invalidate();$('alarmAddedStatus').textContent=say('Priminimas pridėtas: ','Reminder added: ')+alarmLabel({value,mode,unit,time});};
+$('addReminder').onclick=()=>{const value=Number($('alarmDraftAmount').value),mode=$('alarmDraftMode').value,unit=mode==='calendar'?'1440':$('alarmDraftUnit').value,time=$('alarmDraftClock').value;if(!$('alarmDraftAmount').value.trim()||!Number.isFinite(value)||value<0||value*Number(unit)>40320||(mode==='calendar'&&!Number.isInteger(value))||!time||($('alarmDraftClockDisplay')?.dataset.invalid==='true'&&!$('alarmDraftClock').disabled)){$('alarmAddedStatus').textContent=say('Patikrinkite priminimo reikšmę (iki 28 dienų).','Check reminder value (up to 28 days).');return;}addAlarm({value,mode,unit,time});invalidate();$('alarmAddedStatus').textContent=say('Priminimas pridėtas: ','Reminder added: ')+alarmLabel({value,mode,unit,time});};
 $('alarmDraftMode').onchange=()=>{if($('alarmDraftMode').value==='calendar')$('alarmDraftUnit').value='1440';preview();};
 
 $('audit').onclick = () => {
@@ -1589,7 +1589,7 @@ $('parseText').onclick = () => importing(
 let sourceDocument=null,sourceReadRun=0;
 window.ICS_GET_SOURCE_DOCUMENT=()=>sourceDocument;
 window.ICS_RESET_SOURCE=()=>{sourceReadRun++;sourceDocument=null;$('sourceFileStatus').textContent='';$('sourceFile').disabled=false;window.ICS_SOURCE_REFRESH?.();};
-$('sourceFile').onchange=async()=>{const file=$('sourceFile').files[0],run=++sourceReadRun;sourceDocument=null;window.ICS_RESET_AI?.();$('importResult').hidden=true;if(!file){$('sourceFileStatus').textContent='';window.ICS_SOURCE_REFRESH?.();return;}$('sourceFileStatus').textContent=say('Skaitomas dokumentas…','Reading document…');window.ICS_SOURCE_REFRESH?.();try{const data=await SourceFiles.read(file);if(run!==sourceReadRun)return;sourceDocument=data;$('sourceText').value=data.text;$('sourceFileStatus').textContent=say('Dokumentas nuskaitytas. Pasirinkite analizės metodą.','Document read. Choose an analysis method.');}catch(err){if(run===sourceReadRun)error(err,'sourceFileStatus');}finally{if(run===sourceReadRun)window.ICS_SOURCE_REFRESH?.();}};
+$('sourceFile').onchange=async()=>{const file=$('sourceFile').files[0],run=++sourceReadRun;sourceDocument=null;window.ICS_RESET_AI?.();$('importResult').hidden=true;if(!file){$('sourceFileStatus').textContent='';window.ICS_SOURCE_REFRESH?.();return;}$('sourceFileStatus').textContent=say('Skaitomas dokumentas…','Reading document…');window.ICS_SOURCE_REFRESH?.();try{const data=await SourceFiles.read(file);if(run!==sourceReadRun)return;sourceDocument=data;if($('sourceType').value==='file')$('sourceText').value=data.text;$('sourceFileStatus').textContent=say('Dokumentas nuskaitytas. Pasirinkite analizės metodą.','Document read. Choose an analysis method.');}catch(err){if(run===sourceReadRun)error(err,'sourceFileStatus');}finally{if(run===sourceReadRun)window.ICS_SOURCE_REFRESH?.();}};
 $('parseUrl').onclick = () => importing(
   $('parseUrl'),
   async () => {
@@ -2214,7 +2214,7 @@ document
     const connected=!$('googleFields').hidden&&GoogleCalendar.isAuthorized();
     topConnect.hidden=connected;
     $('mobileGoGoogle').hidden=connected;$('contactsAuthHint').hidden=GoogleCalendar.hasContacts();
-    $('contactsSettingsStatus').textContent=GoogleCalendar.hasContacts()?say('Kontaktų leidimas suteiktas.','Contact permission granted.'):say('Kontaktų leidimas nesuteiktas.','Contact permission not granted.');
+    $('contactsSettingsStatus').textContent=GoogleCalendar.hasContacts()?say('Kontaktų leidimas suteiktas.','Contact permission granted.'):say('Kontaktų leidimas nesuteiktas.','Contact permission not granted.');$('connectContacts').hidden=GoogleCalendar.hasContacts();
     topDisconnect.hidden=!connected;
     topConnect.disabled=$('connectGoogle').disabled;
     $('googleSaveActions').hidden=!connected;
