@@ -65,3 +65,5 @@ Verification: fixture-based recurrence, quote/time, UTC, color and mock Google c
 
 ## 2.6
 Only AI and link analysis are experimental. Shared source control, explicit local/AI analysis, file read separate from analysis, settings-only Google authorization, custom time picker and confirmed reminder list. LT/EN complete date and explicit time range recognition. URL metadata is not proof: where an independently readable page provides one clear date and range, compare it; otherwise show a source quotation, unselected time proposals and manual correction. Review before export. Live provider and real-device QA still required.
+
+Missing or unconfirmed temporal data require a separate confirmation in final review, persisted in drafts as a requirement (not as a checked box). Explicit complete source-text date/range can correct a conflicting model proposal. A structured-only URL timestamp does not count as independently verified visible local time.

@@ -60,9 +60,9 @@
  search.onclick=async()=>{const v=$('contactQuery').value.trim();if(/^[^\s@,;]+@[^\s@,;]+\.[^\s@,;]+$/.test(v)){const list=$('attendees').value.split(/[\s,;]+/).filter(Boolean);if(!list.includes(v))list.push(v);$('attendees').value=list.join('\n');$('contactsStatus').textContent=tr('Dalyvis pridėtas.','Attendee added.');$('contactQuery').value='';invalidate();preview();return;}await orig();};
  $('contactQuery').addEventListener('keydown',e=>{if(e.key==='Enter'){e.preventDefault();search.click();}});
  // Dismiss messages independently; successful generic notices time out.
- function attachMessages(){for(const id of ['feedback','googleStatus','contactsStatus','ai-status','importStatus','ai-settings-status']){
+ function attachMessages(){for(const id of ['feedback','googleStatus','contactsStatus','ai-status','importStatus','ai-settings-status','alarmAddedStatus','sourceFileStatus']){
   const el=$(id);if(!el||el.dataset.dismissAttached)continue;el.dataset.dismissAttached='1';const close=document.createElement('button');close.type='button';close.className='message-close subbutton';close.textContent='×';close.setAttribute('aria-label','Uždaryti / Close');close.hidden=true;el.after(close);let timer;
-  const update=()=>{clearTimeout(timer);close.hidden=!el.textContent.trim();if(el.classList.contains('success'))timer=setTimeout(()=>{el.textContent='';},5000);};close.onclick=()=>{el.textContent='';};new MutationObserver(update).observe(el,{childList:true,subtree:true,characterData:true});update();
+  const update=()=>{clearTimeout(timer);close.hidden=!el.textContent.trim();if(el.classList.contains('success')||id==='alarmAddedStatus'&&/^(Priminimas pridėtas|Reminder added)/.test(el.textContent))timer=setTimeout(()=>{el.textContent='';},5000);};close.onclick=()=>{el.textContent='';};new MutationObserver(update).observe(el,{childList:true,subtree:true,characterData:true});update();
  }}attachMessages();new MutationObserver(attachMessages).observe($('aiSettingsMount'),{childList:true,subtree:true});new MutationObserver(attachMessages).observe($('aiAnalysisMount'),{childList:true});
  $('zone').value=$('defaultZone').value;oldZone=$('zone').value;initialize();window.ICS_APPLY_DEFAULTS(false);visibility();preview();refresh(true);
 })();

@@ -97,8 +97,19 @@ export function independentUrlTimes(data,html){
  if(!temporal)return data;
  const conflict=events.length===1&&visible.startDate&&visible.startTime&&visible.endTime&&['startDate','startTime','endTime'].some(k=>events[0].fields[k]&&events[0].fields[k]!==visible[k]);
  const old=data.fields;for(const k of ['startDate','endDate','startTime','endTime','durationMinutes','allDay','zone'])delete old[k];
- Object.assign(old,temporal);data.timeVerified=!conflict;data.warnings=data.warnings.filter(w=>!['source_time_missing','source_time_conflict'].includes(w));
+ Object.assign(old,temporal);data.timeVerified=!!(visible.startDate&&visible.startTime&&visible.endTime)&&!conflict&&!/\b(?:0?[1-9]|1[0-2])[/.](?:0?[1-9]|1[0-2])[/.]20\d{2}\b/.test(parsed.text);data.warnings=data.warnings.filter(w=>!['source_time_missing','source_time_conflict'].includes(w));
  if(conflict)data.warnings.push('source_time_conflict');
  return data;
 }
 export function urlResult(payload,url){const rows=payload.candidates?.[0]?.urlContextMetadata?.urlMetadata||[];if(!rows.some(x=>x.urlRetrievalStatus==='URL_RETRIEVAL_STATUS_SUCCESS'&&x.retrievedUrl===url))throw Error('url_unread');let raw=output('gemini',payload);if(typeof raw==='string')raw=raw.trim().replace(/^\x60\x60\x60(?:json)?\s*/i,'').replace(/\s*\x60\x60\x60$/,'');const parsed=JSON.parse(raw);const quote=typeof parsed.sourceDateTimeQuote==='string'?parsed.sourceDateTimeQuote.slice(0,500):'';const result=verifyUrlTimes(validate(parsed,url),quote);if(!result.fields.url){result.fields.url=url;result.warnings.push('source_page_url');}return result;}
+
+export function corroborateTextTimes(data,source){
+ if(data.fields.allDay===true)return data;
+ const text=source.replace(/(?:registracij[^\s]*\s+iki|registration\s+(?:deadline|until)|published|paskelbta|deadline)[^;\n]*/gi,'');
+ const proposed=globalThis.Extractor.sourceTemporal(text);
+ if(!proposed.startDate||!proposed.startTime||!proposed.endTime||/\b(?:0?[1-9]|1[0-2])[/.](?:0?[1-9]|1[0-2])[/.]20\d{2}\b/.test(text))return data;
+ const f=data.fields;if(!f.startDate||!f.startTime||!f.endTime)return data;
+ if(f.endDate&&f.endDate!==f.startDate)return data;
+ if(['startDate','startTime','endTime'].some(k=>f[k]!==proposed[k])){Object.assign(f,proposed);delete f.durationMinutes;data.warnings.push('source_time_conflict');}
+ return data;
+}

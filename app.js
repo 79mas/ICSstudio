@@ -430,7 +430,8 @@ const fieldIds = [
 ];
 
 let identity = fresh();
-let imported = false;
+let imported = false,sourceTimeNeedsReview=false;
+window.ICS_REQUIRE_TIME_REVIEW=()=>{sourceTimeNeedsReview=true;$('sourceTimeReview').hidden=false;$('sourceTimeReviewed').checked=false;};
 let timeError = '';
 let oldZone = $('zone').value;
 let importCandidates = [];
@@ -505,7 +506,7 @@ function error(err, target = 'feedback') {
 
 function invalidate() {
   editVersion++;
-  $('reviewed').checked = false;
+  $('reviewed').checked = false;$('sourceTimeReviewed').checked=false;
   $('auditResult').replaceChildren();
   $('busyResult').replaceChildren();
   $('feedback').textContent = '';
@@ -875,7 +876,7 @@ function preview() {
     ' · v' +
     identity.sequence;
 
-  $('importWarning').hidden = !imported;
+  $('importWarning').hidden = !imported;$('sourceTimeReview').hidden=!sourceTimeNeedsReview;
   window.ICS_QA_REFRESH?.();
 }
 
@@ -1090,6 +1091,7 @@ function ready() {
     return null;
   }
 
+  if(sourceTimeNeedsReview&&!$('sourceTimeReviewed').checked)throw Error('sourceTimeReview');
   const result = audit();
 
   if (!$('reviewed').checked) {
@@ -1131,7 +1133,7 @@ function download(data, name, type) {
 
 $('event-form').addEventListener('input', event => {
   if (
-    event.target.id === 'reviewed' ||
+    ['reviewed','sourceTimeReviewed'].includes(event.target.id) ||
     event.target.closest('#aiAnalysisMount') ||
     event.target.id === 'contactQuery' || event.target.classList.contains('format-proxy') ||
     event.target.id.startsWith('alarmDraft') || event.target.id.startsWith('source')
@@ -1154,7 +1156,7 @@ $('event-form').addEventListener('input', event => {
 
 $('event-form').addEventListener('change', event => {
   if (
-    event.target.id === 'reviewed' ||
+    ['reviewed','sourceTimeReviewed'].includes(event.target.id) ||
     event.target.closest('#aiAnalysisMount') ||
     event.target.id === 'contactQuery' || event.target.classList.contains('format-proxy') ||
     event.target.id.startsWith('alarmDraft') || event.target.id.startsWith('source') ||
@@ -1245,6 +1247,7 @@ function snapshot() {
     identity,
     fields,
     alarms: alarmData(),
+    sourceTimeNeedsReview,
     imported
   };
 }
@@ -1319,7 +1322,7 @@ $('openProject').onchange = async () => {
     }
 
     identity = data.identity;
-    imported = !!data.imported;
+    imported = !!data.imported;sourceTimeNeedsReview=!!data.sourceTimeNeedsReview;
     oldZone = $('zone').value;
 
     $('reminders').replaceChildren();
@@ -1355,7 +1358,7 @@ $('newEvent').onclick = () => {
   window.ICS_APPLY_DEFAULTS?.(true);
 
   identity = fresh();
-  imported = false;
+  imported = false;sourceTimeNeedsReview=false;
 
   $('reminders').replaceChildren();
   $('importResult').hidden = true;
@@ -1661,7 +1664,7 @@ $('applyImport').onclick = () => {
   }
 
   try {
-    if(!fields.startDate||(!fields.startTime&&fields.allDay!==true)||(!fields.endTime&&!fields.durationMinutes&&fields.allDay!==true)){if(!confirm(say('Šaltinyje trūksta datos, laiko arba trukmės. Prieš išsaugodami būtinai patikslinkite formoje. Tęsti?','Source date, time or duration is missing. Correct it in the form before saving. Continue?')))return;}
+    if(!fields.startDate||(!fields.startTime&&fields.allDay!==true)||(!fields.endTime&&!fields.durationMinutes&&fields.allDay!==true)){if(!confirm(say('Šaltinyje trūksta datos, laiko arba trukmės. Prieš išsaugodami būtinai patikslinkite formoje. Tęsti?','Source date, time or duration is missing. Correct it in the form before saving. Continue?')))return;window.ICS_REQUIRE_TIME_REVIEW();}
     for (const [key, value] of Object.entries(fields)) {
       if (
         [
@@ -2170,6 +2173,7 @@ $('refreshGoogle').onclick = async () => {
 };
 
 Object.assign(words, {
+  error_sourceTimeReview:['Patvirtinkite patikslintą šaltinio datą ir laiką galutinėje peržiūroje.','Confirm the corrected source date and time in final review.'],
   error_readerFailure: [
     'Puslapio nuskaityti nepavyko. Patikrinkite, ar domenas leistas skaitytuvo nustatymuose, arba įklijuokite tekstą.',
     'Could not read the page. Check the reader domain allowlist or paste the text.'
